@@ -327,3 +327,24 @@ TEST_F(AssemblerTest, ld_ixiy_indirect)
 	InstructionAssembleTest("ld (ix-1), 12h", { 0xDD, 0x36, 0xFF, 0x12 });
 	InstructionAssembleTest("ld (iy-1), 12h", { 0xFD, 0x36, 0xFF, 0x12 });
 }
+
+TEST_F(AssemblerTest, ld_reg16)
+{
+	InstructionAssembleTest("ld bc, 1234h", { 0x01, 0x34, 0x12 });
+	InstructionAssembleTest("ld de, 1234h", { 0x11, 0x34, 0x12 });
+	InstructionAssembleTest("ld hl, 1234h", { 0x21, 0x34, 0x12 });
+	InstructionAssembleTest("ld sp, 1234h", { 0x31, 0x34, 0x12 });
+
+	InstructionAssembleTest("ld (1234h), bc", { 0xED, 0x43, 0x34, 0x12 });
+	InstructionAssembleTest("ld (1234h), de", { 0xED, 0x53, 0x34, 0x12 });
+	InstructionAssembleTest("ld (1234h), sp", { 0xED, 0x73, 0x34, 0x12 });
+
+	InstructionAssembleTest("ld bc, (1234h)", { 0xED, 0x4B, 0x34, 0x12 });
+	InstructionAssembleTest("ld de, (1234h)", { 0xED, 0x5B, 0x34, 0x12 });
+	InstructionAssembleTest("ld sp, (1234h)", { 0xED, 0x7B, 0x34, 0x12 });
+
+	// The below instructions technically can be assembled to the given bytes,
+	// but in practice opcodes 0x22 & 0x2A are used instead.
+	// InstructionAssembleTest("ld (1234h), hl", { 0xED, 0x63, 0x34, 0x12 });
+	// InstructionAssembleTest("ld hl, (1234h)", { 0xED, 0x6B, 0x34, 0x12 });
+}

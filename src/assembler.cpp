@@ -466,12 +466,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 				// ld hl, (nn) 0x2A nnnnnnnn nnnnnnnn
 				bytes.push_back(0x2A);
 				push_back16_indirect(bytes, operand2);
-			}
-			else
-			{
-				throw std::invalid_argument(
-					std::format("Unknown instruction ld %s, %s (expected ld hl, (nn))", operand1, operand2)
-				);
+				return bytes;
 			}
 		}
 		else if (operand2 == "hl")
@@ -480,18 +475,14 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld sp, hl  0xF9
 				bytes.push_back(0xF9);
+				return bytes;
 			}
 			else if (operand1.front() == '(')
 			{
 				// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
 				bytes.push_back(0x22);
 				push_back16_indirect(bytes, operand1);
-			}
-			else
-			{
-				throw std::invalid_argument(
-					std::format("Unknown instruction ld %s, %s (expected ld (nn), hl)", operand1, operand2)
-				);
+				return bytes;
 			}
 		}
 		//deal with special "a" ld's
@@ -594,11 +585,11 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		if (uint8_t op1_reg16_id = reg16_to_id(operand1, Reg16Group::SS); op1_reg16_id != 0xFF)
 		{
 			// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
-			// ld ss, (nn) 0xED 01ss0011 nnnnnnnn nnnnnnnn
+			// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
 			if (operand2.front() == '(')
 			{
 				bytes.push_back(0xED);
-				bytes.push_back(0b01000011 | op1_reg16_id << 4);
+				bytes.push_back(0b01001011 | op1_reg16_id << 4);
 				push_back16_indirect(bytes, operand2);
 			}
 			else
