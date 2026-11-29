@@ -191,6 +191,8 @@ TEST_F(AssemblerTest, ld_a_special)
 	InstructionAssembleTest("ld (de), a", { 0x12 });
 	InstructionAssembleTest("ld i, a", { 0xED, 0x47 });
 	InstructionAssembleTest("ld r, a", { 0xED, 0x4F });
+	InstructionAssembleTest("ld a, (1234h)", { 0x3A, 0x34, 0x12 });
+	InstructionAssembleTest("ld (1234h), a", { 0x32, 0x34, 0x12 });
 }
 
 TEST_F(AssemblerTest, ld_r_rprime)
