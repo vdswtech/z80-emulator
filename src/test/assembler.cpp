@@ -273,6 +273,21 @@ TEST_F(AssemblerTest, ld_r_n)
 	InstructionAssembleTest("ld a, 12h", { 0x3E, 0x12 });
 }
 
+TEST_F(AssemblerTest, ld_ixiy)
+{
+	InstructionAssembleTest("ld ix, 1234h", { 0xDD, 0x21, 0x34, 0x12 });
+	InstructionAssembleTest("ld iy, 1234h", { 0xFD, 0x21, 0x34, 0x12 });
+
+	InstructionAssembleTest("ld (1234h), ix", { 0xDD, 0x22, 0x34, 0x12 });
+	InstructionAssembleTest("ld (1234h), iy", { 0xFD, 0x22, 0x34, 0x12 });
+
+	InstructionAssembleTest("ld ix, (1234h)", { 0xDD, 0x2A, 0x34, 0x12 });
+	InstructionAssembleTest("ld iy, (1234h)", { 0xFD, 0x2A, 0x34, 0x12 });
+
+	InstructionAssembleTest("ld sp, ix", { 0xDD, 0xF9 });
+	InstructionAssembleTest("ld sp, iy", { 0xFD, 0xF9 });
+}
+
 TEST_F(AssemblerTest, ld_ixiy_indirect)
 {
 	InstructionAssembleTest("ld b, (ix+1)", { 0xDD, 0x46, 0x01 });

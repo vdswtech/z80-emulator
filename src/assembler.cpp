@@ -457,40 +457,6 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 		}
 
-		if (operand1.front() == 'i')
-		{
-			push_back_index_reg_byte(bytes, operand1);
-			if (operand2.front() == '(')
-			{
-				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
-				bytes.push_back(0x2A);
-				push_back16_indirect(bytes, operand2);
-				return bytes;
-			}
-			else
-			{
-				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
-				bytes.push_back(0x21);
-				push_back16(bytes, operand2);
-			}
-		}
-		else if (operand2.front() == 'i')
-		{
-			push_back_index_reg_byte(bytes, operand2);
-			if (operand1 == "sp")
-			{
-				// ld sp, ii 0xDD/0xFD 0xF9
-				bytes.push_back(0xF9);
-				return bytes;
-			}
-			else
-			{
-				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
-				push_back16_indirect(bytes, operand1);
-				return bytes;
-			}
-
-		}
 
 		// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
 		// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
@@ -557,6 +523,43 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				return bytes_iterator->second;
 			}
+
+		// ix/iy checking must be done after doing ld a, i instructions
+		if (operand1.front() == 'i')
+		{
+			push_back_index_reg_byte(bytes, operand1);
+			if (operand2.front() == '(')
+			{
+				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
+				bytes.push_back(0x2A);
+				push_back16_indirect(bytes, operand2);
+				return bytes;
+			}
+			else
+			{
+				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
+				bytes.push_back(0x21);
+				push_back16(bytes, operand2);
+				return bytes;
+			}
+		}
+		else if (operand2.front() == 'i')
+		{
+			push_back_index_reg_byte(bytes, operand2);
+			if (operand1 == "sp")
+			{
+				// ld sp, ii 0xDD/0xFD 0xF9
+				bytes.push_back(0xF9);
+				return bytes;
+			}
+			else
+			{
+				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
+				bytes.push_back(0x22);
+				push_back16_indirect(bytes, operand1);
+				return bytes;
+			}
+
 		}
 
 		uint8_t op1_reg8_id = reg8_to_id(operand1);
