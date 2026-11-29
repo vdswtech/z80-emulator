@@ -356,6 +356,38 @@ void push_back16_indirect(bytes_t& bytes, std::string_view number_string16)
 	push_back16(bytes, number_string16);
 }
 
+void push_back8_offset(bytes_t& bytes, std::string_view index_reg_string)
+{
+	if (index_reg_string[3] == ')')
+	{
+		// (ii)
+		bytes.push_back(0x00);
+	}
+	else
+	{
+		// (ii+d)
+		//    ^
+		//    start of offset
+		bytes.push_back(encode_number_offset8(index_reg_string.substr(3)));
+	}
+}
+
+void push_back_index_reg_byte(bytes_t& bytes, std::string_view index_reg_string)
+{
+	// ii
+	//  ^
+	//  x/y
+	bytes.push_back(get_index_reg_byte(index_reg_string[1]));
+}
+
+void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_reg_string)
+{
+	// (ii+d)
+	//   ^
+	//   x/y
+	bytes.push_back(get_index_reg_byte(index_reg_string[2]));
+}
+
 std::unordered_map<std::string_view, bytes_t> A_OPERAND1_TO_BYTES =
 {
 	{"(bc)", {0x0A}},
@@ -486,30 +518,22 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		std::string_view operand = operands[0];
 		// first, handle ix/iy
 		// starts with "i"
-		if (operand.rfind("i", 0) == 0)
+		if (operand.front() == 'i')
 		{
 			// inc ix 0xDD 0x23
 			// inc iy 0xFD 0x23
-			bytes.push_back(get_index_reg_byte(operand[1]));
+			push_back_index_reg_byte(bytes, operand);
 			bytes.push_back(0x23);
 		}
 		// then, (ix+d) and (iy+d)
 		// starts with "(i"
-		else if (operand.rfind("(i", 0) == 0)
+		else if (operand.starts_with("(i"))
 		{
 			// inc (ix+d) 0xDD 0x34 dd
 			// inc (iy+d) 0xFD 0x34 dd
-			bytes.push_back(get_index_reg_byte(operand[2]));
+			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x34);
-			if (operand[3] == ')')
-			{
-				// inc (ix), inc (iy)
-				bytes.push_back(0x00);
-			}
-			else
-			{
-				bytes.push_back(encode_number_offset8(operand.substr(3)));
-			}
+			push_back8_offset(bytes, operand);
 		}
 		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
@@ -534,30 +558,22 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		std::string_view operand = operands[0];
 		// first, handle ix/iy
 		// starts with "i"
-		if (operand.rfind("i", 0) == 0)
+		if (operand.front() == 'i')
 		{
 			// dec ix 0xDD 0x2B
 			// dec iy 0xFD 0x2B
-			bytes.push_back(get_index_reg_byte(operand[1]));
+			push_back_index_reg_byte(bytes, operand);
 			bytes.push_back(0x2B);
 		}
 		// then, (ix+d) and (iy+d)
 		// starts with "(i"
-		else if (operand.rfind("(i", 0) == 0)
+		else if (operand.starts_with("(i"))
 		{
 			// dec (ix+d) 0xDD 0x35 dd
 			// dec (iy+d) 0xFD 0x35 dd
-			bytes.push_back(get_index_reg_byte(operand[2]));
+			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x35);
-			if (operand[3] == ')')
-			{
-				// dec (ix), dec (iy)
-				bytes.push_back(0x00);
-			}
-			else
-			{
-				bytes.push_back(encode_number_offset8(operand.substr(3)));
-			}
+			push_back8_offset(bytes, operand);
 		}
 		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
