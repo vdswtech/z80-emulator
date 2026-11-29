@@ -272,3 +272,41 @@ TEST_F(AssemblerTest, ld_r_n)
 	InstructionAssembleTest("ld (hl), 12h", { 0x36, 0x12 });
 	InstructionAssembleTest("ld a, 12h", { 0x3E, 0x12 });
 }
+
+TEST_F(AssemblerTest, ld_ixiy_indirect)
+{
+	InstructionAssembleTest("ld b, (ix+1)", { 0xDD, 0x46, 0x01 });
+	InstructionAssembleTest("ld c, (ix+1)", { 0xDD, 0x4E, 0x01 });
+	InstructionAssembleTest("ld d, (ix+1)", { 0xDD, 0x56, 0x01 });
+	InstructionAssembleTest("ld e, (ix+1)", { 0xDD, 0x5E, 0x01 });
+	InstructionAssembleTest("ld h, (ix+1)", { 0xDD, 0x66, 0x01 });
+	InstructionAssembleTest("ld l, (ix+1)", { 0xDD, 0x6E, 0x01 });
+	InstructionAssembleTest("ld a, (ix+1)", { 0xDD, 0x7E, 0x01 });
+
+	InstructionAssembleTest("ld b, (iy+1)", { 0xFD, 0x46, 0x01 });
+	InstructionAssembleTest("ld c, (iy+1)", { 0xFD, 0x4E, 0x01 });
+	InstructionAssembleTest("ld d, (iy+1)", { 0xFD, 0x56, 0x01 });
+	InstructionAssembleTest("ld e, (iy+1)", { 0xFD, 0x5E, 0x01 });
+	InstructionAssembleTest("ld h, (iy+1)", { 0xFD, 0x66, 0x01 });
+	InstructionAssembleTest("ld l, (iy+1)", { 0xFD, 0x6E, 0x01 });
+	InstructionAssembleTest("ld a, (iy+1)", { 0xFD, 0x7E, 0x01 });
+
+	InstructionAssembleTest("ld (ix+1), b", { 0xDD, 0x70, 0x01 });
+	InstructionAssembleTest("ld (ix+1), c", { 0xDD, 0x71, 0x01 });
+	InstructionAssembleTest("ld (ix+1), d", { 0xDD, 0x72, 0x01 });
+	InstructionAssembleTest("ld (ix+1), e", { 0xDD, 0x73, 0x01 });
+	InstructionAssembleTest("ld (ix+1), h", { 0xDD, 0x74, 0x01 });
+	InstructionAssembleTest("ld (ix+1), l", { 0xDD, 0x75, 0x01 });
+	InstructionAssembleTest("ld (ix+1), a", { 0xDD, 0x77, 0x01 });
+
+	InstructionAssembleTest("ld (iy+1), b", { 0xFD, 0x70, 0x01 });
+	InstructionAssembleTest("ld (iy+1), c", { 0xFD, 0x71, 0x01 });
+	InstructionAssembleTest("ld (iy+1), d", { 0xFD, 0x72, 0x01 });
+	InstructionAssembleTest("ld (iy+1), e", { 0xFD, 0x73, 0x01 });
+	InstructionAssembleTest("ld (iy+1), h", { 0xFD, 0x74, 0x01 });
+	InstructionAssembleTest("ld (iy+1), l", { 0xFD, 0x75, 0x01 });
+	InstructionAssembleTest("ld (iy+1), a", { 0xFD, 0x77, 0x01 });
+
+	InstructionAssembleTest("ld (ix-1), 12h", { 0xDD, 0x36, 0xFF, 0x12 });
+	InstructionAssembleTest("ld (iy-1), 12h", { 0xFD, 0x36, 0xFF, 0x12 });
+}

@@ -422,29 +422,32 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 
 		if (operand1.starts_with("(i"))
 		{
-			// ld (ii+d), r 0xDD/0xFD 10110rrr dddddddd
+			// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
 			// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
 			push_back_index_reg_byte_indirect(bytes, operand1);
 			if (uint8_t reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
 			{
-				bytes.push_back(0b10000110 | reg8_id << 3);
+				bytes.push_back(0b01110000 | reg8_id);
 				push_back8_offset(bytes, operand1);
+				return bytes;
 			}
 			else
 			{
 				bytes.push_back(0x36);
 				push_back8_offset(bytes, operand1);
 				bytes.push_back(encode_number8(operand2));
+				return bytes;
 			}
 		}
 		else if (operand2.starts_with("(i"))
 		{
-			// ld r, (ii+d) 0xDD/0xFD 10rrr110 dddddddd
+			// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
 			push_back_index_reg_byte_indirect(bytes, operand2);
 			if (uint8_t reg8_id = reg8_to_id(operand1); reg8_id != 0xFF)
 			{
-				bytes.push_back(0b10000110 | reg8_id << 3);
+				bytes.push_back(0b01000110 | reg8_id << 3);
 				push_back8_offset(bytes, operand2);
+				return bytes;
 			}
 			else
 			{
