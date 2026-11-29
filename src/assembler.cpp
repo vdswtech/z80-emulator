@@ -279,13 +279,13 @@ int encode_number(std::string_view number_string)
  * @param number_string	The string containing the number to encode.
  * @return	The 8-bit number represented. Raise an exception if the number doesn't fit inside 8 bits.
  */
-uint8_t encode_number_offset8(std::string_view number_string)
+uint8_t encode_number_offset8(std::string_view offset_number8)
 {
-	int encoded_number = encode_number(number_string);
+	int encoded_number = encode_number(offset_number8);
 	if (encoded_number < INT8_MIN || encoded_number > INT8_MAX)
 	{
 		throw std::out_of_range(
-			std::format("%s is outside the bounds of -128 to 127", number_string)
+			std::format("%s is outside the bounds of -128 to 127", offset_number8)
 		);
 	}
 	else
@@ -305,13 +305,13 @@ uint8_t encode_number_offset8(std::string_view number_string)
  * @param number_string	The string containing the number to encode.
  * @return	The 8-bit number represented. Raise an exception if the number doesn't fit inside 8 bits.
  */
-uint8_t encode_number8(std::string_view number_string)
+uint8_t encode_number8(std::string_view number8)
 {
-	int encoded_number = encode_number(number_string);
+	int encoded_number = encode_number(number8);
 	if (encoded_number < 0 || encoded_number > UINT8_MAX)
 	{
 		throw std::out_of_range(
-			std::format("%s is outside the bounds of 0 to 255", number_string)
+			std::format("%s is outside the bounds of 0 to 255", number8)
 		);
 	}
 	else
@@ -326,13 +326,13 @@ uint8_t encode_number8(std::string_view number_string)
  * @param number_string	The string containing the number to encode.
  * @return	The 16-bit number represented. Raise an exception if the number doesn't fit inside 16 bits.
  */
-std::pair<uint8_t, uint8_t> encode_number16(std::string_view number_string)
+std::pair<uint8_t, uint8_t> encode_number16(std::string_view number16)
 {
-	int encoded_number = encode_number(number_string);
+	int encoded_number = encode_number(number16);
 	if (encoded_number < 0 || encoded_number > UINT16_MAX)
 	{
 		throw std::out_of_range(
-			std::format("%s is outside the bounds of 0 to 65535", number_string)
+			std::format("%s is outside the bounds of 0 to 65535", number16)
 		);
 	}
 	else
@@ -341,9 +341,9 @@ std::pair<uint8_t, uint8_t> encode_number16(std::string_view number_string)
 	}
 }
 
-void push_back16(bytes_t& bytes, std::string_view number_string16)
+void push_back16(bytes_t& bytes, std::string_view number16)
 {
-	auto [lo, hi] = encode_number16(number_string16);
+	auto [lo, hi] = encode_number16(number16);
 	bytes.push_back(lo);
 	bytes.push_back(hi);
 
@@ -424,17 +424,17 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 
 		if (operand1.starts_with("(i"))
 		{
-			// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
-			// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
 			push_back_index_reg_byte_indirect(bytes, operand1);
 			if (uint8_t reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
 			{
+				// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
 				bytes.push_back(0b01110000 | reg8_id);
 				push_back8_offset(bytes, operand1);
 				return bytes;
 			}
 			else
 			{
+				// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
 				bytes.push_back(0x36);
 				push_back8_offset(bytes, operand1);
 				bytes.push_back(encode_number8(operand2));
@@ -443,10 +443,10 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		}
 		else if (operand2.starts_with("(i"))
 		{
-			// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
 			push_back_index_reg_byte_indirect(bytes, operand2);
 			if (uint8_t reg8_id = reg8_to_id(operand1); reg8_id != 0xFF)
 			{
+				// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
 				bytes.push_back(0b01000110 | reg8_id << 3);
 				push_back8_offset(bytes, operand2);
 				return bytes;
@@ -493,7 +493,6 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// ld a, (hl)  0x7E ; This is covered by later cases, but cover it here so we can do 0x3A
 			// ld a, i 0xED 0x57
 			// ld a, r 0xED 0x5F
-			// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
 			auto bytes_iterator = A_OPERAND1_TO_BYTES.find(operand2);
 			if (bytes_iterator != A_OPERAND1_TO_BYTES.end())
 			{
@@ -501,6 +500,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 			else if (operand2.front() == '(')
 			{
+				// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
 				bytes.push_back(0x3A);
 				push_back16_indirect(bytes, operand2);
 				return bytes;
@@ -513,7 +513,6 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// ld (hl), a  0x77 ; This is covered by later cases, but cover it here so we can do 0x32
 			// ld i, a 0xED 0x47
 			// ld r, a 0xED 0x4F
-			// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
 			auto bytes_iterator = A_OPERAND2_TO_BYTES.find(operand1);
 			if (bytes_iterator != A_OPERAND2_TO_BYTES.end())
 			{
@@ -521,6 +520,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 			else if (operand1.front() == '(')
 			{
+				// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
 				bytes.push_back(0x32);
 				push_back16_indirect(bytes, operand1);
 				return bytes;
@@ -573,40 +573,45 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld r, r' 0b 01rrrRRR
 				bytes.push_back(0b01000000 | (op1_reg8_id << 3) | op2_reg8_id);
+				return bytes;
 			}
 			else
 			{
 				// ld r, n 0b 00rrr110 nnnnnnnn
 				bytes.push_back(0b00000110 | (op1_reg8_id << 3));
 				bytes.push_back(encode_number8(operand2));
+				return bytes;
 			}
 		}
 
 		if (uint8_t op1_reg16_id = reg16_to_id(operand1, Reg16Group::SS); op1_reg16_id != 0xFF)
 		{
-			// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
-			// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
 			if (operand2.front() == '(')
 			{
+				// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
 				bytes.push_back(0xED);
 				bytes.push_back(0b01001011 | op1_reg16_id << 4);
 				push_back16_indirect(bytes, operand2);
+				return bytes;
 			}
 			else
 			{
+				// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
 				bytes.push_back(0b00000001 | op1_reg16_id << 4);
 				push_back16(bytes, operand2);
+				return bytes;
 			}
 
 		}
 		else if (uint8_t op2_reg16_id = reg16_to_id(operand2, Reg16Group::SS); op2_reg16_id != 0xFF)
 		{
-			// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
 			if (operand1.front() == '(')
 			{
+				// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
 				bytes.push_back(0xED);
 				bytes.push_back(0b01000011 | op2_reg16_id << 4);
 				push_back16_indirect(bytes, operand1);
+				return bytes;
 			}
 			else
 			{
@@ -628,6 +633,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// inc iy 0xFD 0x23
 			push_back_index_reg_byte(bytes, operand);
 			bytes.push_back(0x23);
+			return bytes;
 		}
 		// then, (ix+d) and (iy+d)
 		// starts with "(i"
@@ -638,17 +644,20 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x34);
 			push_back8_offset(bytes, operand);
+			return bytes;
 		}
 		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
 			// inc r (8-bit) 0b 00rrr100
 			// inc (hl)
 			bytes.push_back(0b00000100 | (reg8_id << 3));
+			return bytes;
 		}
 		else if (uint8_t reg16_id = reg16_to_id(operand, Reg16Group::SS); reg16_id != 0xFF)
 		{
 			// inc ss (16-bit) 0b 00ss0011
 			bytes.push_back(0b00000011 | (reg16_id << 4));
+			return bytes;
 		}
 		else
 		{
@@ -668,6 +677,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// dec iy 0xFD 0x2B
 			push_back_index_reg_byte(bytes, operand);
 			bytes.push_back(0x2B);
+			return bytes;
 		}
 		// then, (ix+d) and (iy+d)
 		// starts with "(i"
@@ -678,17 +688,20 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x35);
 			push_back8_offset(bytes, operand);
+			return bytes;
 		}
 		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
 			// dec r (8-bit) 0b 00rrr101
 			// dec (hl)
 			bytes.push_back(0b00000101 | (reg8_id << 3));
+			return bytes;
 		}
 		else if (uint8_t reg16_id = reg16_to_id(operand, Reg16Group::SS); reg16_id != 0xFF)
 		{
 			// dec ss (16-bit) 0b 00ss1011
 			bytes.push_back(0b00001011 | (reg16_id << 4));
+			return bytes;
 		}
 		else
 		{
@@ -696,7 +709,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			throw std::invalid_argument(std::format("unknown operand %s to dec", operand));
 		}
 	}
-	return bytes;
+	throw std::invalid_argument(std::format("unknown instruction mnemonic {}", mnemonic));
 }
 
 void Assembler::write_all(bytes_t bytes)
