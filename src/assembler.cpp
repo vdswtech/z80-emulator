@@ -95,7 +95,7 @@ uint8_t get_index_reg_byte(char index_reg)
 		case 'y':
 			return 0xFD;
 		default:
-			throw std::invalid_argument(std::format("unknown index register i%s", index_reg));
+			throw std::invalid_argument(std::format("unknown index register i{}", index_reg));
 	}
 }
 
@@ -209,7 +209,7 @@ bytes_t encode_0_operand_instruction(std::string_view instruction)
 	}
 	else
 	{
-		throw std::invalid_argument(std::format("Unknown 0-operand instruction %s", instruction));
+		throw std::invalid_argument(std::format("Unknown 0-operand instruction {}", instruction));
 	}
 }
 
@@ -285,7 +285,7 @@ uint8_t encode_number_offset8(std::string_view offset_number8)
 	if (encoded_number < INT8_MIN || encoded_number > INT8_MAX)
 	{
 		throw std::out_of_range(
-			std::format("%s is outside the bounds of -128 to 127", offset_number8)
+			std::format("{} is outside the bounds of -128 to 127", offset_number8)
 		);
 	}
 	else
@@ -311,7 +311,7 @@ uint8_t encode_number8(std::string_view number8)
 	if (encoded_number < 0 || encoded_number > UINT8_MAX)
 	{
 		throw std::out_of_range(
-			std::format("%s is outside the bounds of 0 to 255", number8)
+			std::format("{} is outside the bounds of 0 to 255", number8)
 		);
 	}
 	else
@@ -332,7 +332,7 @@ std::pair<uint8_t, uint8_t> encode_number16(std::string_view number16)
 	if (encoded_number < 0 || encoded_number > UINT16_MAX)
 	{
 		throw std::out_of_range(
-			std::format("%s is outside the bounds of 0 to 65535", number16)
+			std::format("{} is outside the bounds of 0 to 65535", number16)
 		);
 	}
 	else
@@ -454,7 +454,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			else
 			{
 				throw std::invalid_argument(
-					std::format("Unknown instruction ld %s, %s (expected ld r, (ii+d))", operand1, operand2)
+					std::format("Unknown instruction ld {}, {} (expected ld r, (ii+d))", operand1, operand2)
 				);
 			}
 		}
@@ -616,7 +616,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			else
 			{
 				throw std::invalid_argument(
-					std::format("Unknown instruction ld %s, %s (expected ld (nn), ss)", operand1, operand2)
+					std::format("Unknown instruction ld {}, {} (expected ld (nn), ss)", operand1, operand2)
 				);
 			}
 		}
@@ -662,7 +662,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		else
 		{
 			//otherwise, the operand is invalid
-			throw std::invalid_argument(std::format("unknown operand %s to inc", operand));
+			throw std::invalid_argument(std::format("unknown operand {} to inc", operand));
 		}
 	}
 	else if (mnemonic == "dec")
@@ -706,7 +706,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		else
 		{
 			//otherwise, the operand is invalid
-			throw std::invalid_argument(std::format("unknown operand %s to dec", operand));
+			throw std::invalid_argument(std::format("unknown operand {} to dec", operand));
 		}
 	}
 	throw std::invalid_argument(std::format("unknown instruction mnemonic {}", mnemonic));
