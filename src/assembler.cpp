@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <unordered_map>
 
+// 8-bit register to id used for opcode
 std::unordered_map<std::string_view, uint8_t> REG8_TO_ID =
 {
 	{"b", 0},
@@ -16,34 +17,8 @@ std::unordered_map<std::string_view, uint8_t> REG8_TO_ID =
 	{"a", 7}
 };
 
-std::unordered_map<std::string_view, uint8_t> REG16_QQ_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"hl", 2},
-	{"af", 3},
-};
-
-std::unordered_map<std::string_view, uint8_t> REG16_SS_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"hl", 2},
-	{"sp", 3},
-};
-
-std::unordered_map<std::string_view, uint8_t> REG16_PP_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"ix", 2},
-	{"sp", 3},
-};
-
-std::unordered_map<std::string_view, uint8_t> REG16_RR_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"iy", 2},
-	{"sp", 3},
-};
-
+// Define 16-bit register groups, which are the different ways a register can get mapped to an id.
+// Use QQ, SS, PP, and RR as defined in the Z80 instruction manual, p53.
 enum class Reg16Group {
 	QQ,
 	SS,
@@ -51,6 +26,45 @@ enum class Reg16Group {
 	RR
 };
 
+// 16-bit register to id used for opcode, group QQ (used for push/pop)
+std::unordered_map<std::string_view, uint8_t> REG16_QQ_TO_ID = {
+	{"bc", 0},
+	{"de", 1},
+	{"hl", 2},
+	{"af", 3},
+};
+
+// 16-bit register to id used for opcode, group SS (used for almost everything)
+std::unordered_map<std::string_view, uint8_t> REG16_SS_TO_ID = {
+	{"bc", 0},
+	{"de", 1},
+	{"hl", 2},
+	{"sp", 3},
+};
+
+// 16-bit register to id used for opcode, group PP (used for add ix, pp)
+std::unordered_map<std::string_view, uint8_t> REG16_PP_TO_ID = {
+	{"bc", 0},
+	{"de", 1},
+	{"ix", 2},
+	{"sp", 3},
+};
+
+// 16-bit register to id used for opcode, group RR (used for add iy, pp)
+std::unordered_map<std::string_view, uint8_t> REG16_RR_TO_ID = {
+	{"bc", 0},
+	{"de", 1},
+	{"iy", 2},
+	{"sp", 3},
+};
+
+/**
+ * Take the register name and map it to its corresponding ID for opcodes, given the map.
+ *
+ * @param reg_to_id  The mapping of register string to ID.
+ * @param reg        The name of the register.
+ * @return           The ID corresponding to the register name.
+ */
 uint8_t map_reg_to_id(std::unordered_map<std::string_view, uint8_t> reg_to_id, std::string_view reg)
 {
 	auto reg_id_iterator = reg_to_id.find(reg);
@@ -64,11 +78,24 @@ uint8_t map_reg_to_id(std::unordered_map<std::string_view, uint8_t> reg_to_id, s
 	}
 }
 
+/**
+ * Take the 8-bit register name and map it to its corresponding ID for opcodes.
+ *
+ * @param reg8  The 8-bit register name.
+ * @return      The ID corresponding to the register name.
+ */
 uint8_t reg8_to_id(std::string_view reg8)
 {
 	return map_reg_to_id(REG8_TO_ID, reg8);
 }
 
+/**
+ * Take the 16-bit register name and map it to its corresponding ID for opcodes.
+ *
+ * @param reg16  The 16-bit register name.
+ * @param group  The 16-bit register group to consider for translating it.
+ * @return       The ID corresponding to the register name.
+ */
 uint8_t reg16_to_id(std::string_view reg16, Reg16Group group)
 {
 	switch (group)
@@ -86,6 +113,14 @@ uint8_t reg16_to_id(std::string_view reg16, Reg16Group group)
 	}
 }
 
+/**
+ * Take the character 'x' or 'y' corresponding to IX or IY, and return the prefix byte for the appropriate register.
+ * 'x' => 0xDD
+ * 'y' => 0xFD
+ *
+ * @param index_reg  The character 'x' or 'y'.
+ * @return           0xDD or 0xFD. Throws an error if the character is not 'x' or 'y'.
+ */
 uint8_t get_index_reg_byte(char index_reg)
 {
 	switch (index_reg)
@@ -99,12 +134,16 @@ uint8_t get_index_reg_byte(char index_reg)
 	}
 }
 
-Assembler::Assembler(Memory *memory)
-{
-	mem_ptr = 0;
-	this->memory = memory;
-}
-
+/**
+ * Take an instruction and return a list of the instruction's operands.
+ * ld ix, 5000h => {"ix", "5000h"}
+ * inc a => {"a"}
+ * ret => {}
+ *
+ * @param instruction      The string representing the full instruction with operands.
+ * @param end_of_mnemonic  The index of the start of the first operand, or the end of the string if there are no operands.
+ * @return                 A vector of strings representing the operands of the instruction.
+ */
 std::vector<std::string_view> get_operands(std::string_view instruction, size_t end_of_mnemonic)
 {
 	if (end_of_mnemonic == instruction.npos)
@@ -143,6 +182,12 @@ std::vector<std::string_view> get_operands(std::string_view instruction, size_t 
 	}
 }
 
+/**
+ * Throws an error if the number of operands is not the given number. Used to ensure improper instructions are not encoded into anything.
+ *
+ * @param operands  The operands.
+ * @param length    The expected number of operands.
+ */
 void assert_operands_is_length(std::vector<std::string_view>& operands, size_t length)
 {
 	size_t operands_length = operands.size();
@@ -152,6 +197,13 @@ void assert_operands_is_length(std::vector<std::string_view>& operands, size_t l
 	}
 }
 
+/**
+ * Throws an error if the number of operands is not between the given numbers, including the numbers. Used to ensure improper instructions are not encoded into anything.
+ *
+ * @param operands  The operands.
+ * @param low       The lower bound for number of operands (inclusive).
+ * @param high      The upper bound for number of operands (inclusive).
+ */
 void assert_operands_is_between_length(std::vector<std::string_view>& operands, size_t low, size_t high)
 {
 	size_t operands_length = operands.size();
@@ -161,6 +213,7 @@ void assert_operands_is_between_length(std::vector<std::string_view>& operands, 
 	}
 }
 
+// A comprehensive map of all instructions that take 0 operands to the instruction's bytes.
 std::unordered_map<std::string_view, bytes_t> MNEMONIC_TO_BYTES_0_OPERANDS =
 {
 	{"nop", {0x00}},
@@ -200,6 +253,12 @@ std::unordered_map<std::string_view, bytes_t> MNEMONIC_TO_BYTES_0_OPERANDS =
 	{"outdr", {0xED, 0xBB}},
 };
 
+/**
+ * Map an instruction with 0 operands to its corresponding bytes.
+ *
+ * @param instruction  The instruction that has 0 operands.
+ * @return             The bytes for that instruction. Throws an error if it is invalid.
+ */
 bytes_t encode_0_operand_instruction(std::string_view instruction)
 {
 	auto bytes_iterator = MNEMONIC_TO_BYTES_0_OPERANDS.find(instruction);
@@ -213,6 +272,13 @@ bytes_t encode_0_operand_instruction(std::string_view instruction)
 	}
 }
 
+/**
+ * Encode a string representing a number into a number. Supports binary, octal, decimal, hexadecimal.
+ * 1010000b = %1010000 = 120o = o120 = 80 = 50h = $50
+ *
+ * @param number_string  The string representing the number.
+ * @return               32-bit integer that is the number. Throws an error if it can't convert the number.
+ */
 int encode_number(std::string_view number_string)
 {
 	int base {};
@@ -275,9 +341,10 @@ int encode_number(std::string_view number_string)
 
 /**
  * Encode a string representing a number into a signed 8-bit number. Support binary, octal, hexadecimal, or decimal.
+ * 1010000b = %1010000 = 120o = o120 = 80 = 50h = $50
  *
- * @param number_string	The string containing the number to encode.
- * @return	The 8-bit number represented. Raise an exception if the number doesn't fit inside 8 bits.
+ * @param offset_number8  The string containing the number to encode.
+ * @return                The 8-bit number represented. Throw an exception if the number doesn't fit inside 8 bits.
  */
 uint8_t encode_number_offset8(std::string_view offset_number8)
 {
@@ -302,8 +369,8 @@ uint8_t encode_number_offset8(std::string_view offset_number8)
  * Encode a string representing a number into an unsigned 8-bit number. Support binary, octal, hexadecimal, or decimal.
  * 1010000b = %1010000 = 120o = o120 = 80 = 50h = $50
  *
- * @param number_string	The string containing the number to encode.
- * @return	The 8-bit number represented. Raise an exception if the number doesn't fit inside 8 bits.
+ * @param number8  The string containing the number to encode.
+ * @return         The 8-bit number represented. Raise an exception if the number doesn't fit inside 8 bits.
  */
 uint8_t encode_number8(std::string_view number8)
 {
@@ -323,8 +390,8 @@ uint8_t encode_number8(std::string_view number8)
 /**
  * Encode a string representing a number into an unsigned 16-bit number. Support binary, octal, hexadecimal, or decimal.
  *
- * @param number_string	The string containing the number to encode.
- * @return	The 16-bit number represented. Raise an exception if the number doesn't fit inside 16 bits.
+ * @param number16  The string containing the number to encode.
+ * @return          The 16-bit number represented. Raise an exception if the number doesn't fit inside 16 bits.
  */
 std::pair<uint8_t, uint8_t> encode_number16(std::string_view number16)
 {
@@ -341,6 +408,13 @@ std::pair<uint8_t, uint8_t> encode_number16(std::string_view number16)
 	}
 }
 
+/**
+ * Append the bytes representing the given string of a 16-bit integer to the bytes object.
+ * {0x7F}, "1234h" => {0x7F, 0x34, 0x12}
+ *
+ * @param bytes     The bytes object to append to.
+ * @param number16  The string representing the 16-bit integer.
+ */
 void push_back16(bytes_t& bytes, std::string_view number16)
 {
 	auto [lo, hi] = encode_number16(number16);
@@ -349,6 +423,13 @@ void push_back16(bytes_t& bytes, std::string_view number16)
 
 }
 
+/**
+ * Append the bytes representing the given string of a 16-bit indirect address to the bytes object.
+ * {0x7F}, "(1234h)" => {0x7F, 0x34, 0x12}
+ *
+ * @param bytes     The bytes object to append to.
+ * @param number16  The string representing the 16-bit indirect address.
+ */
 void push_back16_indirect(bytes_t& bytes, std::string_view number_string16)
 {
 	number_string16.remove_prefix(1);
@@ -356,6 +437,13 @@ void push_back16_indirect(bytes_t& bytes, std::string_view number_string16)
 	push_back16(bytes, number_string16);
 }
 
+/**
+ * Append the bytes representing the offset given as an indexed address from IX or IY to the bytes object.
+ * {0x7F}, "(iy+2)" => {0x7F, 0x02}
+ *
+ * @param bytes             The bytes object to append to.
+ * @param index_reg_string  The string representing the indexed address from IX or IY. If no offset is given, append 0x00.
+ */
 void push_back8_offset(bytes_t& bytes, std::string_view index_reg_string)
 {
 	if (index_reg_string[3] == ')')
@@ -372,6 +460,14 @@ void push_back8_offset(bytes_t& bytes, std::string_view index_reg_string)
 	}
 }
 
+/**
+ * Append the byte representing IX (0xDD) or IY (0xFD) to the bytes object given the index register name.
+ * {}, "ix" => {0xDD}
+ * {}, "iy" => {0xFD}
+ *
+ * @param bytes             The bytes object to append to.
+ * @param index_reg_string  Either "ix" or "iy".
+ */
 void push_back_index_reg_byte(bytes_t& bytes, std::string_view index_reg_string)
 {
 	// ii
@@ -380,6 +476,14 @@ void push_back_index_reg_byte(bytes_t& bytes, std::string_view index_reg_string)
 	bytes.push_back(get_index_reg_byte(index_reg_string[1]));
 }
 
+/**
+ * Append the byte representing IX (0xDD) or IY (0xFD) to the bytes object given the indexed address.
+ * {}, "(ix+2)" => {0xDD}
+ * {}, "(iy-5)" => {0xFD}
+ *
+ * @param bytes             The bytes object to append to.
+ * @param index_reg_string  The string representing the indexed address from IX or IY.
+ */
 void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_reg_string)
 {
 	// (ii+d)
@@ -388,7 +492,8 @@ void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_re
 	bytes.push_back(get_index_reg_byte(index_reg_string[2]));
 }
 
-std::unordered_map<std::string_view, bytes_t> A_OPERAND1_TO_BYTES =
+// Map special case ld a, XX instructions to their corresponding bytes based on the second operand.
+std::unordered_map<std::string_view, bytes_t> LD_A_X_TO_BYTES =
 {
 	{"(bc)", {0x0A}},
 	{"(de)", {0x1A}},
@@ -397,7 +502,8 @@ std::unordered_map<std::string_view, bytes_t> A_OPERAND1_TO_BYTES =
 	{"r", {0xED, 0x5F}},
 };
 
-std::unordered_map<std::string_view, bytes_t> A_OPERAND2_TO_BYTES =
+// Map special case ld XX, a instructions to their corresponding bytes based on the first operand.
+std::unordered_map<std::string_view, bytes_t> LD_X_A_TO_BYTES =
 {
 	{"(bc)", {0x02}},
 	{"(de)", {0x12}},
@@ -406,6 +512,19 @@ std::unordered_map<std::string_view, bytes_t> A_OPERAND2_TO_BYTES =
 	{"r", {0xED, 0x4F}},
 };
 
+
+Assembler::Assembler(Memory *memory)
+{
+	mem_ptr = 0;
+	this->memory = memory;
+}
+
+/**
+ * Encode a single instruction to its corresponding bytes.
+ *
+ * @param instruction  A string containing any single instruction.
+ * @return             A list of bytes representing that instruction.
+ */
 bytes_t Assembler::encode_instruction(std::string_view instruction)
 {
 	bytes_t bytes = {};
@@ -493,8 +612,8 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// ld a, (hl)  0x7E ; This is covered by later cases, but cover it here so we can do 0x3A
 			// ld a, i 0xED 0x57
 			// ld a, r 0xED 0x5F
-			auto bytes_iterator = A_OPERAND1_TO_BYTES.find(operand2);
-			if (bytes_iterator != A_OPERAND1_TO_BYTES.end())
+			auto bytes_iterator = LD_A_X_TO_BYTES.find(operand2);
+			if (bytes_iterator != LD_A_X_TO_BYTES.end())
 			{
 				return bytes_iterator->second;
 			}
@@ -513,8 +632,8 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// ld (hl), a  0x77 ; This is covered by later cases, but cover it here so we can do 0x32
 			// ld i, a 0xED 0x47
 			// ld r, a 0xED 0x4F
-			auto bytes_iterator = A_OPERAND2_TO_BYTES.find(operand1);
-			if (bytes_iterator != A_OPERAND2_TO_BYTES.end())
+			auto bytes_iterator = LD_X_A_TO_BYTES.find(operand1);
+			if (bytes_iterator != LD_X_A_TO_BYTES.end())
 			{
 				return bytes_iterator->second;
 			}
@@ -712,6 +831,11 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	throw std::invalid_argument(std::format("unknown instruction mnemonic {}", mnemonic));
 }
 
+/**
+ * Write the given bytes to memory, starting at the current memory pointer and advancing the pointer with each byte written.
+ *
+ * @param bytes  The bytes to write to memory.
+ */
 void Assembler::write_all(bytes_t bytes)
 {
 	for (auto byte : bytes)
