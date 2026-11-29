@@ -392,6 +392,7 @@ std::unordered_map<std::string_view, bytes_t> A_OPERAND1_TO_BYTES =
 {
 	{"(bc)", {0x0A}},
 	{"(de)", {0x1A}},
+	{"(hl)", {0x7E}},
 	{"i", {0xED, 0x57}},
 	{"r", {0xED, 0x5F}},
 };
@@ -400,6 +401,7 @@ std::unordered_map<std::string_view, bytes_t> A_OPERAND2_TO_BYTES =
 {
 	{"(bc)", {0x02}},
 	{"(de)", {0x12}},
+	{"(hl)", {0x77}},
 	{"i", {0xED, 0x47}},
 	{"r", {0xED, 0x4F}},
 };
@@ -502,6 +504,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		{
 			// ld a, (bc)  0x0A
 			// ld a, (de)  0x1A
+			// ld a, (hl)  0x7E ; This is covered by later cases, but cover it here so we can do 0x3A
 			// ld a, i 0xED 0x57
 			// ld a, r 0xED 0x5F
 			// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
@@ -510,11 +513,18 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				return bytes_iterator->second;
 			}
+			else if (operand2.front() == '(')
+			{
+				bytes.push_back(0x3A);
+				push_back16_indirect(bytes, operand2);
+				return bytes;
+			}
 		}
 		else if (operand2 == "a")
 		{
 			// ld (bc), a  0x02
 			// ld (de), a  0x12
+			// ld (hl), a  0x77 ; This is covered by later cases, but cover it here so we can do 0x32
 			// ld i, a 0xED 0x47
 			// ld r, a 0xED 0x4F
 			// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
@@ -523,6 +533,13 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				return bytes_iterator->second;
 			}
+			else if (operand1.front() == '(')
+			{
+				bytes.push_back(0x32);
+				push_back16_indirect(bytes, operand1);
+				return bytes;
+			}
+		}
 
 		// ix/iy checking must be done after doing ld a, i instructions
 		if (operand1.front() == 'i')
