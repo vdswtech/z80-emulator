@@ -128,7 +128,7 @@ void assert_operands_is_length(std::vector<std::string_view>& operands, size_t l
 	size_t operands_length = operands.size();
 	if (operands_length != length)
 	{
-		throw std::invalid_argument(std::format("expected %zu operands, got %zu", length, operands_length));
+		throw std::invalid_argument(std::format("expected {} operands, got {}", length, operands_length));
 	}
 }
 
@@ -144,7 +144,7 @@ void assert_operands_is_between_length(std::vector<std::string_view>& operands, 
 	size_t operands_length = operands.size();
 	if (operands_length < low || operands_length > high)
 	{
-		throw std::invalid_argument(std::format("expected %zu-%zu operands, got %zu", low, high, operands_length));
+		throw std::invalid_argument(std::format("expected {}-{} operands, got {}", low, high, operands_length));
 	}
 }
 
