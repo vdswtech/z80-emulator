@@ -3,8 +3,6 @@
 #include <cassert>
 #include <format>
 #include <stdexcept>
-#include <unordered_map>
-#include <vector>
 
 Assembler::Assembler(Memory *memory)
 {
@@ -13,7 +11,7 @@ Assembler::Assembler(Memory *memory)
 }
 
 // Map special case ld a, XX instructions to their corresponding bytes based on the second operand.
-std::unordered_map<std::string_view, bytes_t> LD_A_X_TO_BYTES =
+string_to_bytes_map_t LD_A_X_TO_BYTES =
 {
 	{"(bc)", {0x0A}},
 	{"(de)", {0x1A}},
@@ -23,7 +21,7 @@ std::unordered_map<std::string_view, bytes_t> LD_A_X_TO_BYTES =
 };
 
 // Map special case ld XX, a instructions to their corresponding bytes based on the first operand.
-std::unordered_map<std::string_view, bytes_t> LD_X_A_TO_BYTES =
+string_to_bytes_map_t LD_X_A_TO_BYTES =
 {
 	{"(bc)", {0x02}},
 	{"(de)", {0x12}},
@@ -43,7 +41,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	bytes_t bytes = {};
 	int end_of_mnemonic = instruction.find(' ');
 	std::string_view mnemonic = instruction.substr(0, end_of_mnemonic);
-	std::vector<std::string_view> operands = get_operands(instruction, end_of_mnemonic);
+	operands_t operands = get_operands(instruction, end_of_mnemonic);
 	if (operands.size() == 0)
 	{
 		return encode_0_operand_instruction(instruction);
@@ -57,7 +55,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		if (operand1.starts_with("(i"))
 		{
 			push_back_index_reg_byte_indirect(bytes, operand1);
-			if (uint8_t reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
+			if (byte reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
 			{
 				// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
 				bytes.push_back(0b01110000 | reg8_id);
@@ -76,7 +74,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		else if (operand2.starts_with("(i"))
 		{
 			push_back_index_reg_byte_indirect(bytes, operand2);
-			if (uint8_t reg8_id = reg8_to_id(operand1); reg8_id != 0xFF)
+			if (byte reg8_id = reg8_to_id(operand1); reg8_id != 0xFF)
 			{
 				// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
 				bytes.push_back(0b01000110 | reg8_id << 3);
@@ -197,8 +195,8 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 
 		}
 
-		uint8_t op1_reg8_id = reg8_to_id(operand1);
-		uint8_t op2_reg8_id = reg8_to_id(operand2);
+		byte op1_reg8_id = reg8_to_id(operand1);
+		byte op2_reg8_id = reg8_to_id(operand2);
 		if (op1_reg8_id != 0xFF)
 		{
 			if (op2_reg8_id != 0xFF)
@@ -216,7 +214,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 		}
 
-		if (uint8_t op1_reg16_id = reg16_to_id(operand1); op1_reg16_id != 0xFF)
+		if (byte op1_reg16_id = reg16_to_id(operand1); op1_reg16_id != 0xFF)
 		{
 			if (operand2.front() == '(')
 			{
@@ -235,7 +233,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 
 		}
-		else if (uint8_t op2_reg16_id = reg16_to_id(operand2); op2_reg16_id != 0xFF)
+		else if (byte op2_reg16_id = reg16_to_id(operand2); op2_reg16_id != 0xFF)
 		{
 			if (operand1.front() == '(')
 			{
@@ -272,13 +270,13 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			push_back8_offset(bytes, operand);
 			return bytes;
 		}
-		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
+		else if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
 			// inc r 00rrr100
 			bytes.push_back(0b00000100 | (reg8_id << 3));
 			return bytes;
 		}
-		else if (uint8_t reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
+		else if (byte reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
 		{
 			// inc ss 00ss0011
 			bytes.push_back(0b00000011 | (reg16_id << 4));
@@ -308,13 +306,13 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			push_back8_offset(bytes, operand);
 			return bytes;
 		}
-		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
+		else if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
 			// dec r 00rrr101
 			bytes.push_back(0b00000101 | (reg8_id << 3));
 			return bytes;
 		}
-		else if (uint8_t reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
+		else if (byte reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
 		{
 			// dec ss 00ss1011
 			bytes.push_back(0b00001011 | (reg16_id << 4));

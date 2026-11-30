@@ -3,10 +3,15 @@
 
 #include <cstdint>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 #include "memory.h"
 
-typedef std::vector<uint8_t> bytes_t;
+typedef uint8_t byte;
+typedef std::vector<byte> bytes_t;
+typedef std::vector<std::string_view> operands_t;
+typedef std::unordered_map<std::string_view, byte> string_to_id_map_t;
+typedef std::unordered_map<std::string_view, bytes_t> string_to_bytes_map_t;
 
 class Assembler
 {

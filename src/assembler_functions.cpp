@@ -4,8 +4,6 @@
 #include <format>
 #include <stdexcept>
 #include <string_view>
-#include <unordered_map>
-#include <vector>
 
 /**
  * Take the register name and map it to its corresponding ID for opcodes, given the map.
@@ -14,7 +12,7 @@
  * @param reg        The name of the register.
  * @return           The ID corresponding to the register name.
  */
-uint8_t map_reg_to_id(std::unordered_map<std::string_view, uint8_t> reg_to_id, std::string_view reg)
+byte map_reg_to_id(string_to_id_map_t reg_to_id, std::string_view reg)
 {
 	auto reg_id_iterator = reg_to_id.find(reg);
 	if (reg_id_iterator != reg_to_id.end())
@@ -28,7 +26,7 @@ uint8_t map_reg_to_id(std::unordered_map<std::string_view, uint8_t> reg_to_id, s
 }
 
 // 8-bit register to id used for opcode
-std::unordered_map<std::string_view, uint8_t> REG8_TO_ID =
+string_to_id_map_t REG8_TO_ID =
 {
 	{"b", 0},
 	{"c", 1},
@@ -46,13 +44,13 @@ std::unordered_map<std::string_view, uint8_t> REG8_TO_ID =
  * @param reg8  The 8-bit register name.
  * @return      The ID corresponding to the register name.
  */
-uint8_t reg8_to_id(std::string_view reg8)
+byte reg8_to_id(std::string_view reg8)
 {
 	return map_reg_to_id(REG8_TO_ID, reg8);
 }
 
 // 16-bit register to id used for opcode, group SS (used for almost everything)
-std::unordered_map<std::string_view, uint8_t> REG16_TO_ID = {
+string_to_id_map_t REG16_TO_ID = {
 	{"bc", 0},
 	{"de", 1},
 	{"hl", 2},
@@ -65,7 +63,7 @@ std::unordered_map<std::string_view, uint8_t> REG16_TO_ID = {
  * @param reg16  The 16-bit register name.
  * @return       The ID corresponding to the register name.
  */
-uint8_t reg16_to_id(std::string_view reg16)
+byte reg16_to_id(std::string_view reg16)
 {
 	return map_reg_to_id(REG16_TO_ID, reg16);
 }
@@ -80,7 +78,7 @@ uint8_t reg16_to_id(std::string_view reg16)
  * @param end_of_mnemonic  The index of the start of the first operand, or the end of the string if there are no operands.
  * @return                 A vector of strings representing the operands of the instruction.
  */
-std::vector<std::string_view> get_operands(std::string_view instruction, size_t end_of_mnemonic)
+operands_t get_operands(std::string_view instruction, size_t end_of_mnemonic)
 {
 	if (end_of_mnemonic == instruction.npos)
 	{
@@ -124,7 +122,7 @@ std::vector<std::string_view> get_operands(std::string_view instruction, size_t 
  * @param operands  The operands.
  * @param length    The expected number of operands.
  */
-void assert_operands_is_length(std::vector<std::string_view>& operands, size_t length)
+void assert_operands_is_length(operands_t& operands, size_t length)
 {
 	size_t operands_length = operands.size();
 	if (operands_length != length)
@@ -140,7 +138,7 @@ void assert_operands_is_length(std::vector<std::string_view>& operands, size_t l
  * @param low       The lower bound for number of operands (inclusive).
  * @param high      The upper bound for number of operands (inclusive).
  */
-void assert_operands_is_between_length(std::vector<std::string_view>& operands, size_t low, size_t high)
+void assert_operands_is_between_length(operands_t& operands, size_t low, size_t high)
 {
 	size_t operands_length = operands.size();
 	if (operands_length < low || operands_length > high)
@@ -223,7 +221,7 @@ int encode_number(std::string_view number_string)
  * @param offset_number8  The string containing the number to encode.
  * @return                The 8-bit number represented. Throw an exception if the number doesn't fit inside 8 bits.
  */
-uint8_t encode_number_offset8(std::string_view offset_number8)
+byte encode_number_offset8(std::string_view offset_number8)
 {
 	int encoded_number = encode_number(offset_number8);
 	if (encoded_number < INT8_MIN || encoded_number > INT8_MAX)
@@ -238,7 +236,7 @@ uint8_t encode_number_offset8(std::string_view offset_number8)
 			int i;
 			unsigned u;
 		} x = { encoded_number };
-		return static_cast<uint8_t>(x.u);
+		return static_cast<byte>(x.u); // byte == uint8_t
 	}
 }
 
@@ -249,7 +247,7 @@ uint8_t encode_number_offset8(std::string_view offset_number8)
  * @param number8  The string containing the number to encode.
  * @return         The 8-bit number represented. Raise an exception if the number doesn't fit inside 8 bits.
  */
-uint8_t encode_number8(std::string_view number8)
+byte encode_number8(std::string_view number8)
 {
 	int encoded_number = encode_number(number8);
 	if (encoded_number < 0 || encoded_number > UINT8_MAX)
@@ -260,7 +258,7 @@ uint8_t encode_number8(std::string_view number8)
 	}
 	else
 	{
-		return static_cast<uint8_t>(encoded_number);
+		return static_cast<byte>(encoded_number); // byte == uint8_t
 	}
 }
 
@@ -270,7 +268,7 @@ uint8_t encode_number8(std::string_view number8)
  * @param number16  The string containing the number to encode.
  * @return          The 16-bit number represented. Raise an exception if the number doesn't fit inside 16 bits.
  */
-std::pair<uint8_t, uint8_t> encode_number16(std::string_view number16)
+std::pair<byte, byte> encode_number16(std::string_view number16)
 {
 	int encoded_number = encode_number(number16);
 	if (encoded_number < 0 || encoded_number > UINT16_MAX)
@@ -345,7 +343,7 @@ void push_back8_offset(bytes_t& bytes, std::string_view index_reg_string)
  * @param index_reg  The character 'x' or 'y'.
  * @return           0xDD or 0xFD. Throws an error if the character is not 'x' or 'y'.
  */
-uint8_t get_index_reg_byte(char index_reg)
+byte get_index_reg_byte(char index_reg)
 {
 	switch (index_reg)
 	{
@@ -391,7 +389,7 @@ void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_re
 }
 
 // A comprehensive map of all instructions that take 0 operands to the instruction's bytes.
-std::unordered_map<std::string_view, bytes_t> MNEMONIC_TO_BYTES_0_OPERANDS =
+string_to_bytes_map_t MNEMONIC_TO_BYTES_0_OPERANDS =
 {
 	{"nop", {0x00}},
 	{"rlca", {0x07}},
