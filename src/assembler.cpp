@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <unordered_map>
 
+Assembler::Assembler(Memory *memory)
+{
+	mem_ptr = 0;
+	this->memory = memory;
+}
+
 // Map special case ld a, XX instructions to their corresponding bytes based on the second operand.
 std::unordered_map<std::string_view, bytes_t> LD_A_X_TO_BYTES =
 {
@@ -24,13 +30,6 @@ std::unordered_map<std::string_view, bytes_t> LD_X_A_TO_BYTES =
 	{"i", {0xED, 0x47}},
 	{"r", {0xED, 0x4F}},
 };
-
-
-Assembler::Assembler(Memory *memory)
-{
-	mem_ptr = 0;
-	this->memory = memory;
-}
 
 /**
  * Encode a single instruction to its corresponding bytes.
@@ -257,22 +256,16 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	{
 		assert_operands_is_length(operands, 1);
 		std::string_view operand = operands[0];
-		// first, handle ix/iy
-		// starts with "i"
 		if (operand.front() == 'i')
 		{
-			// inc ix 0xDD 0x23
-			// inc iy 0xFD 0x23
+			// inc ii 0xDD/0xFD 0x23
 			push_back_index_reg_byte(bytes, operand);
 			bytes.push_back(0x23);
 			return bytes;
 		}
-		// then, (ix+d) and (iy+d)
-		// starts with "(i"
 		else if (operand.starts_with("(i"))
 		{
-			// inc (ix+d) 0xDD 0x34 dd
-			// inc (iy+d) 0xFD 0x34 dd
+			// inc (ii+d) 0xDD/0xFD 0x34 dddddddd
 			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x34);
 			push_back8_offset(bytes, operand);
@@ -280,20 +273,18 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		}
 		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
-			// inc r (8-bit) 0b 00rrr100
-			// inc (hl)
+			// inc r 00rrr100
 			bytes.push_back(0b00000100 | (reg8_id << 3));
 			return bytes;
 		}
 		else if (uint8_t reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
 		{
-			// inc ss (16-bit) 0b 00ss0011
+			// inc ss 00ss0011
 			bytes.push_back(0b00000011 | (reg16_id << 4));
 			return bytes;
 		}
 		else
 		{
-			//otherwise, the operand is invalid
 			throw std::invalid_argument(std::format("unknown operand {} to inc", operand));
 		}
 	}
@@ -301,22 +292,16 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	{
 		assert_operands_is_length(operands, 1);
 		std::string_view operand = operands[0];
-		// first, handle ix/iy
-		// starts with "i"
 		if (operand.front() == 'i')
 		{
-			// dec ix 0xDD 0x2B
-			// dec iy 0xFD 0x2B
+			// dec ii 0xDD/0xFD 0x2B
 			push_back_index_reg_byte(bytes, operand);
 			bytes.push_back(0x2B);
 			return bytes;
 		}
-		// then, (ix+d) and (iy+d)
-		// starts with "(i"
 		else if (operand.starts_with("(i"))
 		{
-			// dec (ix+d) 0xDD 0x35 dd
-			// dec (iy+d) 0xFD 0x35 dd
+			// dec (ii+d) 0xDD/0xFD 0x35 dddddddd
 			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x35);
 			push_back8_offset(bytes, operand);
@@ -324,20 +309,18 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		}
 		else if (uint8_t reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 		{
-			// dec r (8-bit) 0b 00rrr101
-			// dec (hl)
+			// dec r 00rrr101
 			bytes.push_back(0b00000101 | (reg8_id << 3));
 			return bytes;
 		}
 		else if (uint8_t reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
 		{
-			// dec ss (16-bit) 0b 00ss1011
+			// dec ss 00ss1011
 			bytes.push_back(0b00001011 | (reg16_id << 4));
 			return bytes;
 		}
 		else
 		{
-			//otherwise, the operand is invalid
 			throw std::invalid_argument(std::format("unknown operand {} to dec", operand));
 		}
 	}
