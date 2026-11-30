@@ -17,44 +17,11 @@ std::unordered_map<std::string_view, uint8_t> REG8_TO_ID =
 	{"a", 7}
 };
 
-// Define 16-bit register groups, which are the different ways a register can get mapped to an id.
-// Use QQ, SS, PP, and RR as defined in the Z80 instruction manual, p53.
-enum class Reg16Group {
-	QQ,
-	SS,
-	PP,
-	RR
-};
-
-// 16-bit register to id used for opcode, group QQ (used for push/pop)
-std::unordered_map<std::string_view, uint8_t> REG16_QQ_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"hl", 2},
-	{"af", 3},
-};
-
 // 16-bit register to id used for opcode, group SS (used for almost everything)
-std::unordered_map<std::string_view, uint8_t> REG16_SS_TO_ID = {
+std::unordered_map<std::string_view, uint8_t> REG16_TO_ID = {
 	{"bc", 0},
 	{"de", 1},
 	{"hl", 2},
-	{"sp", 3},
-};
-
-// 16-bit register to id used for opcode, group PP (used for add ix, pp)
-std::unordered_map<std::string_view, uint8_t> REG16_PP_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"ix", 2},
-	{"sp", 3},
-};
-
-// 16-bit register to id used for opcode, group RR (used for add iy, pp)
-std::unordered_map<std::string_view, uint8_t> REG16_RR_TO_ID = {
-	{"bc", 0},
-	{"de", 1},
-	{"iy", 2},
 	{"sp", 3},
 };
 
@@ -93,24 +60,11 @@ uint8_t reg8_to_id(std::string_view reg8)
  * Take the 16-bit register name and map it to its corresponding ID for opcodes.
  *
  * @param reg16  The 16-bit register name.
- * @param group  The 16-bit register group to consider for translating it.
  * @return       The ID corresponding to the register name.
  */
-uint8_t reg16_to_id(std::string_view reg16, Reg16Group group)
+uint8_t reg16_to_id(std::string_view reg16)
 {
-	switch (group)
-	{
-		case Reg16Group::QQ:
-			return map_reg_to_id(REG16_QQ_TO_ID, reg16);
-		case Reg16Group::SS:
-			return map_reg_to_id(REG16_SS_TO_ID, reg16);
-		case Reg16Group::PP:
-			return map_reg_to_id(REG16_PP_TO_ID, reg16);
-		case Reg16Group::RR:
-			return map_reg_to_id(REG16_RR_TO_ID, reg16);
-		default:
-			throw std::invalid_argument("unknown Reg16Group");
-	}
+	return map_reg_to_id(REG16_TO_ID, reg16);
 }
 
 /**
@@ -703,7 +657,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 		}
 
-		if (uint8_t op1_reg16_id = reg16_to_id(operand1, Reg16Group::SS); op1_reg16_id != 0xFF)
+		if (uint8_t op1_reg16_id = reg16_to_id(operand1); op1_reg16_id != 0xFF)
 		{
 			if (operand2.front() == '(')
 			{
@@ -722,7 +676,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			}
 
 		}
-		else if (uint8_t op2_reg16_id = reg16_to_id(operand2, Reg16Group::SS); op2_reg16_id != 0xFF)
+		else if (uint8_t op2_reg16_id = reg16_to_id(operand2); op2_reg16_id != 0xFF)
 		{
 			if (operand1.front() == '(')
 			{
@@ -772,7 +726,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			bytes.push_back(0b00000100 | (reg8_id << 3));
 			return bytes;
 		}
-		else if (uint8_t reg16_id = reg16_to_id(operand, Reg16Group::SS); reg16_id != 0xFF)
+		else if (uint8_t reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
 		{
 			// inc ss (16-bit) 0b 00ss0011
 			bytes.push_back(0b00000011 | (reg16_id << 4));
@@ -816,7 +770,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			bytes.push_back(0b00000101 | (reg8_id << 3));
 			return bytes;
 		}
-		else if (uint8_t reg16_id = reg16_to_id(operand, Reg16Group::SS); reg16_id != 0xFF)
+		else if (uint8_t reg16_id = reg16_to_id(operand); reg16_id != 0xFF)
 		{
 			// dec ss (16-bit) 0b 00ss1011
 			bytes.push_back(0b00001011 | (reg16_id << 4));
