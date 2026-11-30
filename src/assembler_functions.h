@@ -4,6 +4,7 @@
 #include <cassert>
 #include <string_view>
 #include <unordered_map>
+#include <vector>
 
 uint8_t map_reg_to_id(std::unordered_map<std::string_view, uint8_t> reg_to_id, std::string_view reg);
 uint8_t reg8_to_id(std::string_view reg8);

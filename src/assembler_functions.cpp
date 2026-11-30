@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <unordered_map>
+#include <vector>
 
 /**
  * Take the register name and map it to its corresponding ID for opcodes, given the map.

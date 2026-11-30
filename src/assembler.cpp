@@ -4,6 +4,7 @@
 #include <format>
 #include <stdexcept>
 #include <unordered_map>
+#include <vector>
 
 Assembler::Assembler(Memory *memory)
 {
