@@ -10,6 +10,46 @@ Assembler::Assembler(Memory *memory)
 	this->memory = memory;
 }
 
+// A comprehensive map of all instructions that take 0 operands to the instruction's bytes.
+string_to_bytes_map_t MNEMONIC_TO_BYTES_0_OPERANDS =
+{
+	{"nop", {0x00}},
+	{"rlca", {0x07}},
+	{"rrca", {0x0F}},
+	{"rla", {0x17}},
+	{"rra", {0x1F}},
+	{"daa", {0x27}},
+	{"cpl", {0x2F}},
+	{"scf", {0x37}},
+	{"ccf", {0x3F}},
+	{"halt", {0x76}},
+	{"ret", {0xC9}},
+	{"exx", {0xD9}},
+	{"di", {0xF3}},
+	{"ei", {0xFB}},
+	{"neg", {0xED, 0x44}},
+	{"retn", {0xED, 0x45}},
+	{"reti", {0xED, 0x4D}},
+	{"rrd", {0xED, 0x67}},
+	{"rld", {0xED, 0x6F}},
+	{"ldi", {0xED, 0xA0}},
+	{"cpi", {0xED, 0xA1}},
+	{"ini", {0xED, 0xA2}},
+	{"outi", {0xED, 0xA3}},
+	{"ldd",  {0xED, 0xA8}},
+	{"cpd",  {0xED, 0xA9}},
+	{"ind",  {0xED, 0xAA}},
+	{"outd", {0xED, 0xAB}},
+	{"ldir",  {0xED, 0xB0}},
+	{"cpir",  {0xED, 0xB1}},
+	{"inir",  {0xED, 0xB2}},
+	{"outir", {0xED, 0xB3}},
+	{"lddr",  {0xED, 0xB8}},
+	{"cpdr",  {0xED, 0xB9}},
+	{"indr",  {0xED, 0xBA}},
+	{"outdr", {0xED, 0xBB}},
+};
+
 // Map special case ld a, XX instructions to their corresponding bytes based on the second operand.
 string_to_bytes_map_t LD_A_X_TO_BYTES =
 {
@@ -44,7 +84,15 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	operands_t operands = get_operands(instruction, end_of_mnemonic);
 	if (operands.size() == 0)
 	{
-		return encode_0_operand_instruction(instruction);
+		bytes = encode_from_lookup(MNEMONIC_TO_BYTES_0_OPERANDS, mnemonic);
+		if (bytes.empty())
+		{
+			throw std::invalid_argument(std::format("Unknown 0-operand instruction {}", instruction));
+		}
+		else
+		{
+			return bytes;
+		}
 	}
 	else if (mnemonic == "ld")
 	{
@@ -123,10 +171,10 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// ld a, (hl)  0x7E ; This is covered by later cases, but cover it here so we can do 0x3A
 			// ld a, i 0xED 0x57
 			// ld a, r 0xED 0x5F
-			auto bytes_iterator = LD_A_X_TO_BYTES.find(operand2);
-			if (bytes_iterator != LD_A_X_TO_BYTES.end())
+			bytes = encode_from_lookup(LD_A_X_TO_BYTES, operand2);
+			if (!bytes.empty())
 			{
-				return bytes_iterator->second;
+				return bytes;
 			}
 			else if (operand2.front() == '(')
 			{
@@ -143,10 +191,10 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// ld (hl), a  0x77 ; This is covered by later cases, but cover it here so we can do 0x32
 			// ld i, a 0xED 0x47
 			// ld r, a 0xED 0x4F
-			auto bytes_iterator = LD_X_A_TO_BYTES.find(operand1);
-			if (bytes_iterator != LD_X_A_TO_BYTES.end())
+			bytes = encode_from_lookup(LD_X_A_TO_BYTES, operand1);
+			if (!bytes.empty())
 			{
-				return bytes_iterator->second;
+				return bytes;
 			}
 			else if (operand1.front() == '(')
 			{

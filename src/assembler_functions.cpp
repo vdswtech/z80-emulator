@@ -393,61 +393,22 @@ void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_re
 	bytes.push_back(get_index_reg_byte(index_reg_string[2]));
 }
 
-// A comprehensive map of all instructions that take 0 operands to the instruction's bytes.
-string_to_bytes_map_t MNEMONIC_TO_BYTES_0_OPERANDS =
-{
-	{"nop", {0x00}},
-	{"rlca", {0x07}},
-	{"rrca", {0x0F}},
-	{"rla", {0x17}},
-	{"rra", {0x1F}},
-	{"daa", {0x27}},
-	{"cpl", {0x2F}},
-	{"scf", {0x37}},
-	{"ccf", {0x3F}},
-	{"halt", {0x76}},
-	{"ret", {0xC9}},
-	{"exx", {0xD9}},
-	{"di", {0xF3}},
-	{"ei", {0xFB}},
-	{"neg", {0xED, 0x44}},
-	{"retn", {0xED, 0x45}},
-	{"reti", {0xED, 0x4D}},
-	{"rrd", {0xED, 0x67}},
-	{"rld", {0xED, 0x6F}},
-	{"ldi", {0xED, 0xA0}},
-	{"cpi", {0xED, 0xA1}},
-	{"ini", {0xED, 0xA2}},
-	{"outi", {0xED, 0xA3}},
-	{"ldd",  {0xED, 0xA8}},
-	{"cpd",  {0xED, 0xA9}},
-	{"ind",  {0xED, 0xAA}},
-	{"outd", {0xED, 0xAB}},
-	{"ldir",  {0xED, 0xB0}},
-	{"cpir",  {0xED, 0xB1}},
-	{"inir",  {0xED, 0xB2}},
-	{"outir", {0xED, 0xB3}},
-	{"lddr",  {0xED, 0xB8}},
-	{"cpdr",  {0xED, 0xB9}},
-	{"indr",  {0xED, 0xBA}},
-	{"outdr", {0xED, 0xBB}},
-};
-
 /**
- * Map an instruction with 0 operands to its corresponding bytes.
+ * Use a lookup table to map the given key to the bytes of the associated instruction. Returns an empty bytes_t object if the key is not found.
  *
- * @param instruction  The instruction that has 0 operands.
- * @return             The bytes for that instruction. Throws an error if it is invalid.
+ * @param lookup_table  A map that maps a string key to a bytes_t output. The key could be any part of the instruction that is relevant.
+ * @param key           The key to attempt the lookup on.
+ * @return              Either the corresponding bytes of the instruction associated with the key or an empty bytes_t if it wasn't found.
  */
-bytes_t encode_0_operand_instruction(std::string_view instruction)
+bytes_t encode_from_lookup(string_to_bytes_map_t lookup_table, std::string_view key)
 {
-	auto bytes_iterator = MNEMONIC_TO_BYTES_0_OPERANDS.find(instruction);
-	if (bytes_iterator != MNEMONIC_TO_BYTES_0_OPERANDS.end())
+	auto bytes_iterator = lookup_table.find(key);
+	if (bytes_iterator != lookup_table.end())
 	{
 		return bytes_iterator->second;
 	}
 	else
 	{
-		throw std::invalid_argument(std::format("Unknown 0-operand instruction {}", instruction));
+		return {};
 	}
 }
