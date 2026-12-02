@@ -59,14 +59,14 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
 				bytes.push_back(0b01110000 | reg8_id);
-				push_back8_offset(bytes, operand1);
+				push_back_offset8(bytes, operand1);
 				return bytes;
 			}
 			else
 			{
 				// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
 				bytes.push_back(0x36);
-				push_back8_offset(bytes, operand1);
+				push_back_offset8(bytes, operand1);
 				bytes.push_back(encode_number8(operand2));
 				return bytes;
 			}
@@ -78,7 +78,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
 				bytes.push_back(0b01000110 | reg8_id << 3);
-				push_back8_offset(bytes, operand2);
+				push_back_offset8(bytes, operand2);
 				return bytes;
 			}
 			else
@@ -95,7 +95,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld hl, (nn) 0x2A nnnnnnnn nnnnnnnn
 				bytes.push_back(0x2A);
-				push_back16_indirect(bytes, operand2);
+				push_back_indirect16(bytes, operand2);
 				return bytes;
 			}
 		}
@@ -111,7 +111,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
 				bytes.push_back(0x22);
-				push_back16_indirect(bytes, operand1);
+				push_back_indirect16(bytes, operand1);
 				return bytes;
 			}
 		}
@@ -132,7 +132,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
 				bytes.push_back(0x3A);
-				push_back16_indirect(bytes, operand2);
+				push_back_indirect16(bytes, operand2);
 				return bytes;
 			}
 		}
@@ -152,7 +152,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
 				bytes.push_back(0x32);
-				push_back16_indirect(bytes, operand1);
+				push_back_indirect16(bytes, operand1);
 				return bytes;
 			}
 		}
@@ -165,14 +165,14 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
 				bytes.push_back(0x2A);
-				push_back16_indirect(bytes, operand2);
+				push_back_indirect16(bytes, operand2);
 				return bytes;
 			}
 			else
 			{
 				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
 				bytes.push_back(0x21);
-				push_back16(bytes, operand2);
+				push_back_number16(bytes, operand2);
 				return bytes;
 			}
 		}
@@ -189,7 +189,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
 				bytes.push_back(0x22);
-				push_back16_indirect(bytes, operand1);
+				push_back_indirect16(bytes, operand1);
 				return bytes;
 			}
 
@@ -221,14 +221,14 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 				// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
 				bytes.push_back(0xED);
 				bytes.push_back(0b01001011 | op1_reg16_id << 4);
-				push_back16_indirect(bytes, operand2);
+				push_back_indirect16(bytes, operand2);
 				return bytes;
 			}
 			else
 			{
 				// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
 				bytes.push_back(0b00000001 | op1_reg16_id << 4);
-				push_back16(bytes, operand2);
+				push_back_number16(bytes, operand2);
 				return bytes;
 			}
 
@@ -240,7 +240,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 				// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
 				bytes.push_back(0xED);
 				bytes.push_back(0b01000011 | op2_reg16_id << 4);
-				push_back16_indirect(bytes, operand1);
+				push_back_indirect16(bytes, operand1);
 				return bytes;
 			}
 			else
@@ -267,7 +267,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// inc (ii+d) 0xDD/0xFD 0x34 dddddddd
 			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x34);
-			push_back8_offset(bytes, operand);
+			push_back_offset8(bytes, operand);
 			return bytes;
 		}
 		else if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
@@ -303,7 +303,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			// dec (ii+d) 0xDD/0xFD 0x35 dddddddd
 			push_back_index_reg_byte_indirect(bytes, operand);
 			bytes.push_back(0x35);
-			push_back8_offset(bytes, operand);
+			push_back_offset8(bytes, operand);
 			return bytes;
 		}
 		else if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)

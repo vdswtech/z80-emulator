@@ -290,7 +290,7 @@ std::pair<byte, byte> encode_number16(std::string_view number16)
  * @param bytes     The bytes object to append to.
  * @param number16  The string representing the 16-bit integer.
  */
-void push_back16(bytes_t& bytes, std::string_view number16)
+void push_back_number16(bytes_t& bytes, std::string_view number16)
 {
 	auto [lo, hi] = encode_number16(number16);
 	bytes.push_back(lo);
@@ -305,11 +305,11 @@ void push_back16(bytes_t& bytes, std::string_view number16)
  * @param bytes     The bytes object to append to.
  * @param number16  The string representing the 16-bit indirect address.
  */
-void push_back16_indirect(bytes_t& bytes, std::string_view number_string16)
+void push_back_indirect16(bytes_t& bytes, std::string_view number_string16)
 {
 	number_string16.remove_prefix(1);
 	number_string16.remove_suffix(1);
-	push_back16(bytes, number_string16);
+	push_back_number16(bytes, number_string16);
 }
 
 /**
@@ -319,7 +319,7 @@ void push_back16_indirect(bytes_t& bytes, std::string_view number_string16)
  * @param bytes             The bytes object to append to.
  * @param index_reg_string  The string representing the indexed address from IX or IY. If no offset is given, append 0x00.
  */
-void push_back8_offset(bytes_t& bytes, std::string_view index_reg_string)
+void push_back_offset8(bytes_t& bytes, std::string_view index_reg_string)
 {
 	if (index_reg_string[3] == ')')
 	{
