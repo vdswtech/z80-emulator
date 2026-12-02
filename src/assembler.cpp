@@ -435,7 +435,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			throw std::invalid_argument(std::format("unknown operand {} to dec", operand));
 		}
 	}
-	throw std::invalid_argument(std::format("unknown instruction mnemonic {}", mnemonic));
+	throw std::invalid_argument(std::format("unknown instruction {}", instruction));
 }
 
 /**
