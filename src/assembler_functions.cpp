@@ -262,6 +262,11 @@ byte encode_number8(std::string_view number8)
 	}
 }
 
+void push_back_number8(bytes_t &bytes, std::string_view number8)
+{
+	bytes.push_back(encode_number8(number8));
+}
+
 /**
  * Encode a string representing a number into an unsigned 16-bit number. Support binary, octal, hexadecimal, or decimal.
  *

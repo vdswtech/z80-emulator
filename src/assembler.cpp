@@ -67,7 +67,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 				// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
 				bytes.push_back(0x36);
 				push_back_offset8(bytes, operand1);
-				bytes.push_back(encode_number8(operand2));
+				push_back_number8(bytes, operand2);
 				return bytes;
 			}
 		}
@@ -209,7 +209,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			{
 				// ld r, n 0b 00rrr110 nnnnnnnn
 				bytes.push_back(0b00000110 | (op1_reg8_id << 3));
-				bytes.push_back(encode_number8(operand2));
+				push_back_number8(bytes, operand2);
 				return bytes;
 			}
 		}

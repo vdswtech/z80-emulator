@@ -16,6 +16,7 @@ int encode_number(std::string_view number_string);
 byte encode_number_offset8(std::string_view offset_number8);
 byte encode_number8(std::string_view number8);
 std::pair<byte, byte> encode_number16(std::string_view number16);
+void push_back_number8(bytes_t& bytes, std::string_view number8);
 void push_back_number16(bytes_t& bytes, std::string_view number16);
 void push_back_indirect16(bytes_t& bytes, std::string_view number_string16);
 void push_back_offset8(bytes_t& bytes, std::string_view index_reg_string);
