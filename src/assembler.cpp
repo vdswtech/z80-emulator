@@ -87,6 +87,21 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND =
 	{"srl", {0xCB, 0x38}},
 };
 
+// Map the arithmetic XX a, r instructions to their base opcode before bitwise-or with the 8-bit register id.
+string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_EFFECTIVE_1_REG8_OPERAND =
+{
+	{"add", {0x80}},
+	{"adc", {0x88}},
+	{"sdc", {0x98}},
+};
+
+string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
+{
+	{"bit", {0xCB, 0x40}},
+	{"set", {0xCB, 0x80}},
+	{"res", {0xCB, 0xC0}},
+};
+
 /**
  * Encode a single instruction to its corresponding bytes.
  *
@@ -120,6 +135,27 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		{
 			return encode_1_reg8_operand_instruction(opcode_bytes, operand);
 		}
+	}
+	else
+	{
+		assert(num_operands == 2);
+		std::string_view operand1 = operands[0];
+		std::string_view operand2 = operands[1];
+		bytes_t opcode_bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_EFFECTIVE_1_REG8_OPERAND, mnemonic);
+		if (!opcode_bytes.empty())
+		{
+			if (operand1 != "a")
+			{
+				throw std::invalid_argument(std::format("instruction {} must have first operand a, instead had {}", mnemonic, operand1));
+			}
+			return encode_1_reg8_operand_instruction(opcode_bytes, operand2);
+		}
+		opcode_bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_BIT_MANIP, mnemonic);
+		if (!opcode_bytes.empty())
+		{
+			return encode_bit_manip_instruction(opcode_bytes, operand1, operand2);
+		}
+
 	}
 
 	if (mnemonic == "ld")
