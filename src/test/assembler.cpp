@@ -351,20 +351,56 @@ TEST_F(AssemblerTest, ld_reg16)
 
 TEST_F(AssemblerTest, arithmetic_reg8)
 {
-	InstructionAssembleTest("sub b",    { 0x90 });
-	InstructionAssembleTest("sub c",    { 0x91 });
-	InstructionAssembleTest("sub d",    { 0x92 });
-	InstructionAssembleTest("sub e",    { 0x93 });
-	InstructionAssembleTest("sub h",    { 0x94 });
-	InstructionAssembleTest("sub l",    { 0x95 });
-	InstructionAssembleTest("sub (hl)", { 0x96 });
-	InstructionAssembleTest("sub a",    { 0x97 });
+	InstructionAssembleTest("add a, b",    { 0x80 });
+	InstructionAssembleTest("add a, c",    { 0x81 });
+	InstructionAssembleTest("add a, d",    { 0x82 });
+	InstructionAssembleTest("add a, e",    { 0x83 });
+	InstructionAssembleTest("add a, h",    { 0x84 });
+	InstructionAssembleTest("add a, l",    { 0x85 });
+	InstructionAssembleTest("add a, (hl)", { 0x86 });
+	InstructionAssembleTest("add a, a",    { 0x87 });
+
+	InstructionAssembleTest("adc a, b",    { 0x88 });
+	InstructionAssembleTest("adc a, c",    { 0x89 });
+	InstructionAssembleTest("adc a, d",    { 0x8A });
+	InstructionAssembleTest("adc a, e",    { 0x8B });
+	InstructionAssembleTest("adc a, h",    { 0x8C });
+	InstructionAssembleTest("adc a, l",    { 0x8D });
+	InstructionAssembleTest("adc a, (hl)", { 0x8E });
+	InstructionAssembleTest("adc a, a",    { 0x8F });
+
+	InstructionAssembleTest("sub b",       { 0x90 });
+	InstructionAssembleTest("sub c",       { 0x91 });
+	InstructionAssembleTest("sub d",       { 0x92 });
+	InstructionAssembleTest("sub e",       { 0x93 });
+	InstructionAssembleTest("sub h",       { 0x94 });
+	InstructionAssembleTest("sub l",       { 0x95 });
+	InstructionAssembleTest("sub (hl)",    { 0x96 });
+	InstructionAssembleTest("sub a",       { 0x97 });
+
+	InstructionAssembleTest("sbc a, b",    { 0x98 });
+	InstructionAssembleTest("sbc a, c",    { 0x99 });
+	InstructionAssembleTest("sbc a, d",    { 0x9A });
+	InstructionAssembleTest("sbc a, e",    { 0x9B });
+	InstructionAssembleTest("sbc a, h",    { 0x9C });
+	InstructionAssembleTest("sbc a, l",    { 0x9D });
+	InstructionAssembleTest("sbc a, (hl)", { 0x9E });
+	InstructionAssembleTest("sbc a, a",    { 0x9F });
 }
 
 TEST_F(AssemblerTest, arithmetic_ixiy_indirect)
 {
+	InstructionAssembleTest("add a, (ix+1)", { 0xDD, 0x86, 0x01 });
+	InstructionAssembleTest("add a, (iy+1)", { 0xFD, 0x86, 0x01 });
+
+	InstructionAssembleTest("adc a, (ix+1)", { 0xDD, 0x8E, 0x01 });
+	InstructionAssembleTest("adc a, (iy+1)", { 0xFD, 0x8E, 0x01 });
+
 	InstructionAssembleTest("sub (ix+1)", { 0xDD, 0x96, 0x01 });
 	InstructionAssembleTest("sub (iy+1)", { 0xFD, 0x96, 0x01 });
+
+	InstructionAssembleTest("sbc a, (ix+1)", { 0xDD, 0x9E, 0x01 });
+	InstructionAssembleTest("sbc a, (iy+1)", { 0xFD, 0x9E, 0x01 });
 }
 
 TEST_F(AssemblerTest, bitwise_reg8)
@@ -511,3 +547,7 @@ TEST_F(AssemblerTest, rotate_ixiy_indirect)
 	InstructionAssembleTest("srl (iy+1)", { 0xFD, 0xCB, 0x3E, 0x01 });
 }
 
+TEST_F(AssemblerTest, bit_reg8)
+{
+
+}

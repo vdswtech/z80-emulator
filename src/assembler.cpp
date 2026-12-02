@@ -92,7 +92,7 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_EFFECTIVE_1_REG8_OPERAND =
 {
 	{"add", {0x80}},
 	{"adc", {0x88}},
-	{"sdc", {0x98}},
+	{"sbc", {0x98}},
 };
 
 string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
