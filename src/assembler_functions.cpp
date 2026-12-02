@@ -413,7 +413,7 @@ bytes_t encode_from_lookup(string_to_bytes_map_t lookup_table, std::string_view 
 	}
 }
 
-bytes_t encode_1_reg8_operand_instruction(bytes_t opcode_bytes, std::string_view operand) 
+bytes_t encode_1_reg8_operand_instruction(bytes_t& opcode_bytes, std::string_view operand) 
 {
 	if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
 	{
@@ -435,7 +435,7 @@ bytes_t encode_1_reg8_operand_instruction(bytes_t opcode_bytes, std::string_view
 	}
 }
 
-bytes_t encode_bit_manip_instruction(bytes_t opcode_bytes, std::string_view operand1, std::string_view operand2)
+bytes_t encode_bit_manip_instruction(bytes_t& opcode_bytes, std::string_view operand1, std::string_view operand2)
 {
 	byte bit_number = encode_number8(operand1);
 	if (bit_number > 7)
