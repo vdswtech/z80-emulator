@@ -19,13 +19,10 @@ uint8_t FLAGS::result()
 	return flag;
 }
 
-void FLAGS::set_sign() { sign = true; }
-void FLAGS::set_zero() { zero= true; }
-void FLAGS::set_halfcarry() { halfcarry= true; }
-void FLAGS::set_parityoverflow() { parityoverflow= true; }
-void FLAGS::set_addsubtract() { addsubtract= true; }
-void FLAGS::set_carry() { carry= true; }
-void INSTRUCTION::set_flag(uint8_t* f) { (*f) = flags.result(); }
+void INSTRUCTION::set_flag(uint8_t* f)
+{
+	(*f) = flags.result();
+}
 
 uint8_t INSTRUCTION::execute()
 {

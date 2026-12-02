@@ -7,23 +7,6 @@
 #include "memory.h"
 #include "z80_commands.h"
 
-struct FLAGS
-{
-	bool sign           = false;
-	bool zero           = false;
-	bool halfcarry      = false;
-	bool parityoverflow = false;
-	bool addsubtract    = false;
-	bool carry          = false;
-	void set_sign();
-	void set_zero();
-	void set_halfcarry();
-	void set_parityoverflow();
-	void set_addsubtract();
-	void set_carry();
-	uint8_t result();
-};
-
 struct INSTRUCTION
 {
 	uint8_t opcode[3];         // Store up to three bytes of opcodes.
