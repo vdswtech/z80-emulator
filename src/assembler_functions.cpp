@@ -445,7 +445,7 @@ bytes_t encode_bit_manip_instruction(bytes_t& opcode_bytes, std::string_view ope
 	}
 	if (byte reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
 	{
-		opcode_bytes.back() |= (bit_number << 3 & reg8_id);
+		opcode_bytes.back() |= (bit_number << 3 | reg8_id);
 		return opcode_bytes;
 	}
 	else if (operand2.starts_with("(i"))
@@ -453,7 +453,7 @@ bytes_t encode_bit_manip_instruction(bytes_t& opcode_bytes, std::string_view ope
 		bytes_t bytes = {};
 		push_back_index_reg_byte_indirect(bytes, operand2);
 		bytes.append_range(opcode_bytes);
-		bytes.back() |= (bit_number << 3 & 0b110); // (ii+d) instructions use the id of (hl), which is 110
+		bytes.back() |= (bit_number << 3 | 0b110); // (ii+d) instructions use the id of (hl), which is 110
 		push_back_offset8(bytes, operand2);
 		return bytes;
 	}

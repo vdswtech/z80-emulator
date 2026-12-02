@@ -549,5 +549,268 @@ TEST_F(AssemblerTest, rotate_ixiy_indirect)
 
 TEST_F(AssemblerTest, bit_reg8)
 {
+	InstructionAssembleTest("bit 0, b",    { 0xCB, 0x40 });
+	InstructionAssembleTest("bit 0, c",    { 0xCB, 0x41 });
+	InstructionAssembleTest("bit 0, d",    { 0xCB, 0x42 });
+	InstructionAssembleTest("bit 0, e",    { 0xCB, 0x43 });
+	InstructionAssembleTest("bit 0, h",    { 0xCB, 0x44 });
+	InstructionAssembleTest("bit 0, l",    { 0xCB, 0x45 });
+	InstructionAssembleTest("bit 0, (hl)", { 0xCB, 0x46 });
+	InstructionAssembleTest("bit 0, a",    { 0xCB, 0x47 });
+	InstructionAssembleTest("bit 1, b",    { 0xCB, 0x48 });
+	InstructionAssembleTest("bit 1, c",    { 0xCB, 0x49 });
+	InstructionAssembleTest("bit 1, d",    { 0xCB, 0x4A });
+	InstructionAssembleTest("bit 1, e",    { 0xCB, 0x4B });
+	InstructionAssembleTest("bit 1, h",    { 0xCB, 0x4C });
+	InstructionAssembleTest("bit 1, l",    { 0xCB, 0x4D });
+	InstructionAssembleTest("bit 1, (hl)", { 0xCB, 0x4E });
+	InstructionAssembleTest("bit 1, a",    { 0xCB, 0x4F });
+	InstructionAssembleTest("bit 2, b",    { 0xCB, 0x50 });
+	InstructionAssembleTest("bit 2, c",    { 0xCB, 0x51 });
+	InstructionAssembleTest("bit 2, d",    { 0xCB, 0x52 });
+	InstructionAssembleTest("bit 2, e",    { 0xCB, 0x53 });
+	InstructionAssembleTest("bit 2, h",    { 0xCB, 0x54 });
+	InstructionAssembleTest("bit 2, l",    { 0xCB, 0x55 });
+	InstructionAssembleTest("bit 2, (hl)", { 0xCB, 0x56 });
+	InstructionAssembleTest("bit 2, a",    { 0xCB, 0x57 });
+	InstructionAssembleTest("bit 3, b",    { 0xCB, 0x58 });
+	InstructionAssembleTest("bit 3, c",    { 0xCB, 0x59 });
+	InstructionAssembleTest("bit 3, d",    { 0xCB, 0x5A });
+	InstructionAssembleTest("bit 3, e",    { 0xCB, 0x5B });
+	InstructionAssembleTest("bit 3, h",    { 0xCB, 0x5C });
+	InstructionAssembleTest("bit 3, l",    { 0xCB, 0x5D });
+	InstructionAssembleTest("bit 3, (hl)", { 0xCB, 0x5E });
+	InstructionAssembleTest("bit 3, a",    { 0xCB, 0x5F });
+	InstructionAssembleTest("bit 4, b",    { 0xCB, 0x60 });
+	InstructionAssembleTest("bit 4, c",    { 0xCB, 0x61 });
+	InstructionAssembleTest("bit 4, d",    { 0xCB, 0x62 });
+	InstructionAssembleTest("bit 4, e",    { 0xCB, 0x63 });
+	InstructionAssembleTest("bit 4, h",    { 0xCB, 0x64 });
+	InstructionAssembleTest("bit 4, l",    { 0xCB, 0x65 });
+	InstructionAssembleTest("bit 4, (hl)", { 0xCB, 0x66 });
+	InstructionAssembleTest("bit 4, a",    { 0xCB, 0x67 });
+	InstructionAssembleTest("bit 5, b",    { 0xCB, 0x68 });
+	InstructionAssembleTest("bit 5, c",    { 0xCB, 0x69 });
+	InstructionAssembleTest("bit 5, d",    { 0xCB, 0x6A });
+	InstructionAssembleTest("bit 5, e",    { 0xCB, 0x6B });
+	InstructionAssembleTest("bit 5, h",    { 0xCB, 0x6C });
+	InstructionAssembleTest("bit 5, l",    { 0xCB, 0x6D });
+	InstructionAssembleTest("bit 5, (hl)", { 0xCB, 0x6E });
+	InstructionAssembleTest("bit 5, a",    { 0xCB, 0x6F });
+	InstructionAssembleTest("bit 6, b",    { 0xCB, 0x70 });
+	InstructionAssembleTest("bit 6, c",    { 0xCB, 0x71 });
+	InstructionAssembleTest("bit 6, d",    { 0xCB, 0x72 });
+	InstructionAssembleTest("bit 6, e",    { 0xCB, 0x73 });
+	InstructionAssembleTest("bit 6, h",    { 0xCB, 0x74 });
+	InstructionAssembleTest("bit 6, l",    { 0xCB, 0x75 });
+	InstructionAssembleTest("bit 6, (hl)", { 0xCB, 0x76 });
+	InstructionAssembleTest("bit 6, a",    { 0xCB, 0x77 });
+	InstructionAssembleTest("bit 7, b",    { 0xCB, 0x78 });
+	InstructionAssembleTest("bit 7, c",    { 0xCB, 0x79 });
+	InstructionAssembleTest("bit 7, d",    { 0xCB, 0x7A });
+	InstructionAssembleTest("bit 7, e",    { 0xCB, 0x7B });
+	InstructionAssembleTest("bit 7, h",    { 0xCB, 0x7C });
+	InstructionAssembleTest("bit 7, l",    { 0xCB, 0x7D });
+	InstructionAssembleTest("bit 7, (hl)", { 0xCB, 0x7E });
+	InstructionAssembleTest("bit 7, a",    { 0xCB, 0x7F });
+}
 
+TEST_F(AssemblerTest, res_reg8)
+{
+	InstructionAssembleTest("res 0, b",    { 0xCB, 0x80 });
+	InstructionAssembleTest("res 0, c",    { 0xCB, 0x81 });
+	InstructionAssembleTest("res 0, d",    { 0xCB, 0x82 });
+	InstructionAssembleTest("res 0, e",    { 0xCB, 0x83 });
+	InstructionAssembleTest("res 0, h",    { 0xCB, 0x84 });
+	InstructionAssembleTest("res 0, l",    { 0xCB, 0x85 });
+	InstructionAssembleTest("res 0, (hl)", { 0xCB, 0x86 });
+	InstructionAssembleTest("res 0, a",    { 0xCB, 0x87 });
+	InstructionAssembleTest("res 1, b",    { 0xCB, 0x88 });
+	InstructionAssembleTest("res 1, c",    { 0xCB, 0x89 });
+	InstructionAssembleTest("res 1, d",    { 0xCB, 0x8A });
+	InstructionAssembleTest("res 1, e",    { 0xCB, 0x8B });
+	InstructionAssembleTest("res 1, h",    { 0xCB, 0x8C });
+	InstructionAssembleTest("res 1, l",    { 0xCB, 0x8D });
+	InstructionAssembleTest("res 1, (hl)", { 0xCB, 0x8E });
+	InstructionAssembleTest("res 1, a",    { 0xCB, 0x8F });
+	InstructionAssembleTest("res 2, b",    { 0xCB, 0x90 });
+	InstructionAssembleTest("res 2, c",    { 0xCB, 0x91 });
+	InstructionAssembleTest("res 2, d",    { 0xCB, 0x92 });
+	InstructionAssembleTest("res 2, e",    { 0xCB, 0x93 });
+	InstructionAssembleTest("res 2, h",    { 0xCB, 0x94 });
+	InstructionAssembleTest("res 2, l",    { 0xCB, 0x95 });
+	InstructionAssembleTest("res 2, (hl)", { 0xCB, 0x96 });
+	InstructionAssembleTest("res 2, a",    { 0xCB, 0x97 });
+	InstructionAssembleTest("res 3, b",    { 0xCB, 0x98 });
+	InstructionAssembleTest("res 3, c",    { 0xCB, 0x99 });
+	InstructionAssembleTest("res 3, d",    { 0xCB, 0x9A });
+	InstructionAssembleTest("res 3, e",    { 0xCB, 0x9B });
+	InstructionAssembleTest("res 3, h",    { 0xCB, 0x9C });
+	InstructionAssembleTest("res 3, l",    { 0xCB, 0x9D });
+	InstructionAssembleTest("res 3, (hl)", { 0xCB, 0x9E });
+	InstructionAssembleTest("res 3, a",    { 0xCB, 0x9F });
+	InstructionAssembleTest("res 4, b",    { 0xCB, 0xA0 });
+	InstructionAssembleTest("res 4, c",    { 0xCB, 0xA1 });
+	InstructionAssembleTest("res 4, d",    { 0xCB, 0xA2 });
+	InstructionAssembleTest("res 4, e",    { 0xCB, 0xA3 });
+	InstructionAssembleTest("res 4, h",    { 0xCB, 0xA4 });
+	InstructionAssembleTest("res 4, l",    { 0xCB, 0xA5 });
+	InstructionAssembleTest("res 4, (hl)", { 0xCB, 0xA6 });
+	InstructionAssembleTest("res 4, a",    { 0xCB, 0xA7 });
+	InstructionAssembleTest("res 5, b",    { 0xCB, 0xA8 });
+	InstructionAssembleTest("res 5, c",    { 0xCB, 0xA9 });
+	InstructionAssembleTest("res 5, d",    { 0xCB, 0xAA });
+	InstructionAssembleTest("res 5, e",    { 0xCB, 0xAB });
+	InstructionAssembleTest("res 5, h",    { 0xCB, 0xAC });
+	InstructionAssembleTest("res 5, l",    { 0xCB, 0xAD });
+	InstructionAssembleTest("res 5, (hl)", { 0xCB, 0xAE });
+	InstructionAssembleTest("res 5, a",    { 0xCB, 0xAF });
+	InstructionAssembleTest("res 6, b",    { 0xCB, 0xB0 });
+	InstructionAssembleTest("res 6, c",    { 0xCB, 0xB1 });
+	InstructionAssembleTest("res 6, d",    { 0xCB, 0xB2 });
+	InstructionAssembleTest("res 6, e",    { 0xCB, 0xB3 });
+	InstructionAssembleTest("res 6, h",    { 0xCB, 0xB4 });
+	InstructionAssembleTest("res 6, l",    { 0xCB, 0xB5 });
+	InstructionAssembleTest("res 6, (hl)", { 0xCB, 0xB6 });
+	InstructionAssembleTest("res 6, a",    { 0xCB, 0xB7 });
+	InstructionAssembleTest("res 7, b",    { 0xCB, 0xB8 });
+	InstructionAssembleTest("res 7, c",    { 0xCB, 0xB9 });
+	InstructionAssembleTest("res 7, d",    { 0xCB, 0xBA });
+	InstructionAssembleTest("res 7, e",    { 0xCB, 0xBB });
+	InstructionAssembleTest("res 7, h",    { 0xCB, 0xBC });
+	InstructionAssembleTest("res 7, l",    { 0xCB, 0xBD });
+	InstructionAssembleTest("res 7, (hl)", { 0xCB, 0xBE });
+	InstructionAssembleTest("res 7, a",    { 0xCB, 0xBF });
+}
+
+TEST_F(AssemblerTest, set_reg8)
+{
+	InstructionAssembleTest("set 0, b",    { 0xCB, 0xC0 });
+	InstructionAssembleTest("set 0, c",    { 0xCB, 0xC1 });
+	InstructionAssembleTest("set 0, d",    { 0xCB, 0xC2 });
+	InstructionAssembleTest("set 0, e",    { 0xCB, 0xC3 });
+	InstructionAssembleTest("set 0, h",    { 0xCB, 0xC4 });
+	InstructionAssembleTest("set 0, l",    { 0xCB, 0xC5 });
+	InstructionAssembleTest("set 0, (hl)", { 0xCB, 0xC6 });
+	InstructionAssembleTest("set 0, a",    { 0xCB, 0xC7 });
+	InstructionAssembleTest("set 1, b",    { 0xCB, 0xC8 });
+	InstructionAssembleTest("set 1, c",    { 0xCB, 0xC9 });
+	InstructionAssembleTest("set 1, d",    { 0xCB, 0xCA });
+	InstructionAssembleTest("set 1, e",    { 0xCB, 0xCB });
+	InstructionAssembleTest("set 1, h",    { 0xCB, 0xCC });
+	InstructionAssembleTest("set 1, l",    { 0xCB, 0xCD });
+	InstructionAssembleTest("set 1, (hl)", { 0xCB, 0xCE });
+	InstructionAssembleTest("set 1, a",    { 0xCB, 0xCF });
+	InstructionAssembleTest("set 2, b",    { 0xCB, 0xD0 });
+	InstructionAssembleTest("set 2, c",    { 0xCB, 0xD1 });
+	InstructionAssembleTest("set 2, d",    { 0xCB, 0xD2 });
+	InstructionAssembleTest("set 2, e",    { 0xCB, 0xD3 });
+	InstructionAssembleTest("set 2, h",    { 0xCB, 0xD4 });
+	InstructionAssembleTest("set 2, l",    { 0xCB, 0xD5 });
+	InstructionAssembleTest("set 2, (hl)", { 0xCB, 0xD6 });
+	InstructionAssembleTest("set 2, a",    { 0xCB, 0xD7 });
+	InstructionAssembleTest("set 3, b",    { 0xCB, 0xD8 });
+	InstructionAssembleTest("set 3, c",    { 0xCB, 0xD9 });
+	InstructionAssembleTest("set 3, d",    { 0xCB, 0xDA });
+	InstructionAssembleTest("set 3, e",    { 0xCB, 0xDB });
+	InstructionAssembleTest("set 3, h",    { 0xCB, 0xDC });
+	InstructionAssembleTest("set 3, l",    { 0xCB, 0xDD });
+	InstructionAssembleTest("set 3, (hl)", { 0xCB, 0xDE });
+	InstructionAssembleTest("set 3, a",    { 0xCB, 0xDF });
+	InstructionAssembleTest("set 4, b",    { 0xCB, 0xE0 });
+	InstructionAssembleTest("set 4, c",    { 0xCB, 0xE1 });
+	InstructionAssembleTest("set 4, d",    { 0xCB, 0xE2 });
+	InstructionAssembleTest("set 4, e",    { 0xCB, 0xE3 });
+	InstructionAssembleTest("set 4, h",    { 0xCB, 0xE4 });
+	InstructionAssembleTest("set 4, l",    { 0xCB, 0xE5 });
+	InstructionAssembleTest("set 4, (hl)", { 0xCB, 0xE6 });
+	InstructionAssembleTest("set 4, a",    { 0xCB, 0xE7 });
+	InstructionAssembleTest("set 5, b",    { 0xCB, 0xE8 });
+	InstructionAssembleTest("set 5, c",    { 0xCB, 0xE9 });
+	InstructionAssembleTest("set 5, d",    { 0xCB, 0xEA });
+	InstructionAssembleTest("set 5, e",    { 0xCB, 0xEB });
+	InstructionAssembleTest("set 5, h",    { 0xCB, 0xEC });
+	InstructionAssembleTest("set 5, l",    { 0xCB, 0xED });
+	InstructionAssembleTest("set 5, (hl)", { 0xCB, 0xEE });
+	InstructionAssembleTest("set 5, a",    { 0xCB, 0xEF });
+	InstructionAssembleTest("set 6, b",    { 0xCB, 0xF0 });
+	InstructionAssembleTest("set 6, c",    { 0xCB, 0xF1 });
+	InstructionAssembleTest("set 6, d",    { 0xCB, 0xF2 });
+	InstructionAssembleTest("set 6, e",    { 0xCB, 0xF3 });
+	InstructionAssembleTest("set 6, h",    { 0xCB, 0xF4 });
+	InstructionAssembleTest("set 6, l",    { 0xCB, 0xF5 });
+	InstructionAssembleTest("set 6, (hl)", { 0xCB, 0xF6 });
+	InstructionAssembleTest("set 6, a",    { 0xCB, 0xF7 });
+	InstructionAssembleTest("set 7, b",    { 0xCB, 0xF8 });
+	InstructionAssembleTest("set 7, c",    { 0xCB, 0xF9 });
+	InstructionAssembleTest("set 7, d",    { 0xCB, 0xFA });
+	InstructionAssembleTest("set 7, e",    { 0xCB, 0xFB });
+	InstructionAssembleTest("set 7, h",    { 0xCB, 0xFC });
+	InstructionAssembleTest("set 7, l",    { 0xCB, 0xFD });
+	InstructionAssembleTest("set 7, (hl)", { 0xCB, 0xFE });
+	InstructionAssembleTest("set 7, a",    { 0xCB, 0xFF });
+}
+
+
+TEST_F(AssemblerTest, bit_ixiy_indirect)
+{
+	InstructionAssembleTest("bit 0, (ix+1)", { 0xDD, 0xCB, 0x46, 0x01 });
+	InstructionAssembleTest("bit 1, (ix+1)", { 0xDD, 0xCB, 0x4E, 0x01 });
+	InstructionAssembleTest("bit 2, (ix+1)", { 0xDD, 0xCB, 0x56, 0x01 });
+	InstructionAssembleTest("bit 3, (ix+1)", { 0xDD, 0xCB, 0x5E, 0x01 });
+	InstructionAssembleTest("bit 4, (ix+1)", { 0xDD, 0xCB, 0x66, 0x01 });
+	InstructionAssembleTest("bit 5, (ix+1)", { 0xDD, 0xCB, 0x6E, 0x01 });
+	InstructionAssembleTest("bit 6, (ix+1)", { 0xDD, 0xCB, 0x76, 0x01 });
+	InstructionAssembleTest("bit 7, (ix+1)", { 0xDD, 0xCB, 0x7E, 0x01 });
+
+	InstructionAssembleTest("bit 0, (iy+1)", { 0xFD, 0xCB, 0x46, 0x01 });
+	InstructionAssembleTest("bit 1, (iy+1)", { 0xFD, 0xCB, 0x4E, 0x01 });
+	InstructionAssembleTest("bit 2, (iy+1)", { 0xFD, 0xCB, 0x56, 0x01 });
+	InstructionAssembleTest("bit 3, (iy+1)", { 0xFD, 0xCB, 0x5E, 0x01 });
+	InstructionAssembleTest("bit 4, (iy+1)", { 0xFD, 0xCB, 0x66, 0x01 });
+	InstructionAssembleTest("bit 5, (iy+1)", { 0xFD, 0xCB, 0x6E, 0x01 });
+	InstructionAssembleTest("bit 6, (iy+1)", { 0xFD, 0xCB, 0x76, 0x01 });
+	InstructionAssembleTest("bit 7, (iy+1)", { 0xFD, 0xCB, 0x7E, 0x01 });
+}
+
+TEST_F(AssemblerTest, res_ixiy_indirect)
+{
+	InstructionAssembleTest("res 0, (ix+1)", { 0xDD, 0xCB, 0x86, 0x01 });
+	InstructionAssembleTest("res 1, (ix+1)", { 0xDD, 0xCB, 0x8E, 0x01 });
+	InstructionAssembleTest("res 2, (ix+1)", { 0xDD, 0xCB, 0x96, 0x01 });
+	InstructionAssembleTest("res 3, (ix+1)", { 0xDD, 0xCB, 0x9E, 0x01 });
+	InstructionAssembleTest("res 4, (ix+1)", { 0xDD, 0xCB, 0xA6, 0x01 });
+	InstructionAssembleTest("res 5, (ix+1)", { 0xDD, 0xCB, 0xAE, 0x01 });
+	InstructionAssembleTest("res 6, (ix+1)", { 0xDD, 0xCB, 0xB6, 0x01 });
+	InstructionAssembleTest("res 7, (ix+1)", { 0xDD, 0xCB, 0xBE, 0x01 });
+
+	InstructionAssembleTest("res 0, (iy+1)", { 0xFD, 0xCB, 0x86, 0x01 });
+	InstructionAssembleTest("res 1, (iy+1)", { 0xFD, 0xCB, 0x8E, 0x01 });
+	InstructionAssembleTest("res 2, (iy+1)", { 0xFD, 0xCB, 0x96, 0x01 });
+	InstructionAssembleTest("res 3, (iy+1)", { 0xFD, 0xCB, 0x9E, 0x01 });
+	InstructionAssembleTest("res 4, (iy+1)", { 0xFD, 0xCB, 0xA6, 0x01 });
+	InstructionAssembleTest("res 5, (iy+1)", { 0xFD, 0xCB, 0xAE, 0x01 });
+	InstructionAssembleTest("res 6, (iy+1)", { 0xFD, 0xCB, 0xB6, 0x01 });
+	InstructionAssembleTest("res 7, (iy+1)", { 0xFD, 0xCB, 0xBE, 0x01 });
+}
+
+TEST_F(AssemblerTest, set_ixiy_indirect)
+{
+	InstructionAssembleTest("set 0, (ix+1)", { 0xDD, 0xCB, 0xC6, 0x01 });
+	InstructionAssembleTest("set 1, (ix+1)", { 0xDD, 0xCB, 0xCE, 0x01 });
+	InstructionAssembleTest("set 2, (ix+1)", { 0xDD, 0xCB, 0xD6, 0x01 });
+	InstructionAssembleTest("set 3, (ix+1)", { 0xDD, 0xCB, 0xDE, 0x01 });
+	InstructionAssembleTest("set 4, (ix+1)", { 0xDD, 0xCB, 0xE6, 0x01 });
+	InstructionAssembleTest("set 5, (ix+1)", { 0xDD, 0xCB, 0xEE, 0x01 });
+	InstructionAssembleTest("set 6, (ix+1)", { 0xDD, 0xCB, 0xF6, 0x01 });
+	InstructionAssembleTest("set 7, (ix+1)", { 0xDD, 0xCB, 0xFE, 0x01 });
+
+	InstructionAssembleTest("set 0, (iy+1)", { 0xFD, 0xCB, 0xC6, 0x01 });
+	InstructionAssembleTest("set 1, (iy+1)", { 0xFD, 0xCB, 0xCE, 0x01 });
+	InstructionAssembleTest("set 2, (iy+1)", { 0xFD, 0xCB, 0xD6, 0x01 });
+	InstructionAssembleTest("set 3, (iy+1)", { 0xFD, 0xCB, 0xDE, 0x01 });
+	InstructionAssembleTest("set 4, (iy+1)", { 0xFD, 0xCB, 0xE6, 0x01 });
+	InstructionAssembleTest("set 5, (iy+1)", { 0xFD, 0xCB, 0xEE, 0x01 });
+	InstructionAssembleTest("set 6, (iy+1)", { 0xFD, 0xCB, 0xF6, 0x01 });
+	InstructionAssembleTest("set 7, (iy+1)", { 0xFD, 0xCB, 0xFE, 0x01 });
 }
