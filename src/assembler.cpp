@@ -128,7 +128,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 		else if (operand.starts_with("(i"))
 		{
 			bytes_t opcode_bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND, mnemonic);
-			if (!bytes.empty())
+			if (!opcode_bytes.empty())
 			{
 				push_back_index_reg_byte_indirect(bytes, operand);
 				bytes.append_range(opcode_bytes);

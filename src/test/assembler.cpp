@@ -348,3 +348,166 @@ TEST_F(AssemblerTest, ld_reg16)
 	// InstructionAssembleTest("ld (1234h), hl", { 0xED, 0x63, 0x34, 0x12 });
 	// InstructionAssembleTest("ld hl, (1234h)", { 0xED, 0x6B, 0x34, 0x12 });
 }
+
+TEST_F(AssemblerTest, arithmetic_reg8)
+{
+	InstructionAssembleTest("sub b",    { 0x90 });
+	InstructionAssembleTest("sub c",    { 0x91 });
+	InstructionAssembleTest("sub d",    { 0x92 });
+	InstructionAssembleTest("sub e",    { 0x93 });
+	InstructionAssembleTest("sub h",    { 0x94 });
+	InstructionAssembleTest("sub l",    { 0x95 });
+	InstructionAssembleTest("sub (hl)", { 0x96 });
+	InstructionAssembleTest("sub a",    { 0x97 });
+}
+
+TEST_F(AssemblerTest, arithmetic_ixiy_indirect)
+{
+	InstructionAssembleTest("sub (ix+1)", { 0xDD, 0x96, 0x01 });
+	InstructionAssembleTest("sub (iy+1)", { 0xFD, 0x96, 0x01 });
+}
+
+TEST_F(AssemblerTest, bitwise_reg8)
+{
+	InstructionAssembleTest("and b",    { 0xA0 });
+	InstructionAssembleTest("and c",    { 0xA1 });
+	InstructionAssembleTest("and d",    { 0xA2 });
+	InstructionAssembleTest("and e",    { 0xA3 });
+	InstructionAssembleTest("and h",    { 0xA4 });
+	InstructionAssembleTest("and l",    { 0xA5 });
+	InstructionAssembleTest("and (hl)", { 0xA6 });
+	InstructionAssembleTest("and a",    { 0xA7 });
+
+	InstructionAssembleTest("xor b",    { 0xA8 });
+	InstructionAssembleTest("xor c",    { 0xA9 });
+	InstructionAssembleTest("xor d",    { 0xAA });
+	InstructionAssembleTest("xor e",    { 0xAB });
+	InstructionAssembleTest("xor h",    { 0xAC });
+	InstructionAssembleTest("xor l",    { 0xAD });
+	InstructionAssembleTest("xor (hl)", { 0xAE });
+	InstructionAssembleTest("xor a",    { 0xAF });
+
+	InstructionAssembleTest("or b",     { 0xB0 });
+	InstructionAssembleTest("or c",     { 0xB1 });
+	InstructionAssembleTest("or d",     { 0xB2 });
+	InstructionAssembleTest("or e",     { 0xB3 });
+	InstructionAssembleTest("or h",     { 0xB4 });
+	InstructionAssembleTest("or l",     { 0xB5 });
+	InstructionAssembleTest("or (hl)",  { 0xB6 });
+	InstructionAssembleTest("or a",     { 0xB7 });
+
+	InstructionAssembleTest("cp b",     { 0xB8 });
+	InstructionAssembleTest("cp c",     { 0xB9 });
+	InstructionAssembleTest("cp d",     { 0xBA });
+	InstructionAssembleTest("cp e",     { 0xBB });
+	InstructionAssembleTest("cp h",     { 0xBC });
+	InstructionAssembleTest("cp l",     { 0xBD });
+	InstructionAssembleTest("cp (hl)",  { 0xBE });
+	InstructionAssembleTest("cp a",     { 0xBF });
+}
+
+TEST_F(AssemblerTest, bitwise_ixiy_indirect)
+{
+	InstructionAssembleTest("and (ix+1)", { 0xDD, 0xA6, 0x01 });
+	InstructionAssembleTest("and (iy+1)", { 0xFD, 0xA6, 0x01 });
+
+	InstructionAssembleTest("xor (ix+1)", { 0xDD, 0xAE, 0x01 });
+	InstructionAssembleTest("xor (iy+1)", { 0xFD, 0xAE, 0x01 });
+
+	InstructionAssembleTest("or (ix+1)", { 0xDD, 0xB6, 0x01 });
+	InstructionAssembleTest("or (iy+1)", { 0xFD, 0xB6, 0x01 });
+
+	InstructionAssembleTest("cp (ix+1)", { 0xDD, 0xBE, 0x01 });
+	InstructionAssembleTest("cp (iy+1)", { 0xFD, 0xBE, 0x01 });
+}
+
+TEST_F(AssemblerTest, rotate_reg8)
+{
+	InstructionAssembleTest("rlc b",    { 0xCB, 0x00 });
+	InstructionAssembleTest("rlc c",    { 0xCB, 0x01 });
+	InstructionAssembleTest("rlc d",    { 0xCB, 0x02 });
+	InstructionAssembleTest("rlc e",    { 0xCB, 0x03 });
+	InstructionAssembleTest("rlc h",    { 0xCB, 0x04 });
+	InstructionAssembleTest("rlc l",    { 0xCB, 0x05 });
+	InstructionAssembleTest("rlc (hl)", { 0xCB, 0x06 });
+	InstructionAssembleTest("rlc a",    { 0xCB, 0x07 });
+
+	InstructionAssembleTest("rrc b",    { 0xCB, 0x08 });
+	InstructionAssembleTest("rrc c",    { 0xCB, 0x09 });
+	InstructionAssembleTest("rrc d",    { 0xCB, 0x0A });
+	InstructionAssembleTest("rrc e",    { 0xCB, 0x0B });
+	InstructionAssembleTest("rrc h",    { 0xCB, 0x0C });
+	InstructionAssembleTest("rrc l",    { 0xCB, 0x0D });
+	InstructionAssembleTest("rrc (hl)", { 0xCB, 0x0E });
+	InstructionAssembleTest("rrc a",    { 0xCB, 0x0F });
+
+	InstructionAssembleTest("rl b",     { 0xCB, 0x10 });
+	InstructionAssembleTest("rl c",     { 0xCB, 0x11 });
+	InstructionAssembleTest("rl d",     { 0xCB, 0x12 });
+	InstructionAssembleTest("rl e",     { 0xCB, 0x13 });
+	InstructionAssembleTest("rl h",     { 0xCB, 0x14 });
+	InstructionAssembleTest("rl l",     { 0xCB, 0x15 });
+	InstructionAssembleTest("rl (hl)",  { 0xCB, 0x16 });
+	InstructionAssembleTest("rl a",     { 0xCB, 0x17 });
+
+	InstructionAssembleTest("rr b",     { 0xCB, 0x18 });
+	InstructionAssembleTest("rr c",     { 0xCB, 0x19 });
+	InstructionAssembleTest("rr d",     { 0xCB, 0x1A });
+	InstructionAssembleTest("rr e",     { 0xCB, 0x1B });
+	InstructionAssembleTest("rr h",     { 0xCB, 0x1C });
+	InstructionAssembleTest("rr l",     { 0xCB, 0x1D });
+	InstructionAssembleTest("rr (hl)",  { 0xCB, 0x1E });
+	InstructionAssembleTest("rr a",     { 0xCB, 0x1F });
+
+	InstructionAssembleTest("sla b",    { 0xCB, 0x20 });
+	InstructionAssembleTest("sla c",    { 0xCB, 0x21 });
+	InstructionAssembleTest("sla d",    { 0xCB, 0x22 });
+	InstructionAssembleTest("sla e",    { 0xCB, 0x23 });
+	InstructionAssembleTest("sla h",    { 0xCB, 0x24 });
+	InstructionAssembleTest("sla l",    { 0xCB, 0x25 });
+	InstructionAssembleTest("sla (hl)", { 0xCB, 0x26 });
+	InstructionAssembleTest("sla a",    { 0xCB, 0x27 });
+
+	InstructionAssembleTest("sra b",    { 0xCB, 0x28 });
+	InstructionAssembleTest("sra c",    { 0xCB, 0x29 });
+	InstructionAssembleTest("sra d",    { 0xCB, 0x2A });
+	InstructionAssembleTest("sra e",    { 0xCB, 0x2B });
+	InstructionAssembleTest("sra h",    { 0xCB, 0x2C });
+	InstructionAssembleTest("sra l",    { 0xCB, 0x2D });
+	InstructionAssembleTest("sra (hl)", { 0xCB, 0x2E });
+	InstructionAssembleTest("sra a",    { 0xCB, 0x2F });
+
+	InstructionAssembleTest("srl b",    { 0xCB, 0x38 });
+	InstructionAssembleTest("srl c",    { 0xCB, 0x39 });
+	InstructionAssembleTest("srl d",    { 0xCB, 0x3A });
+	InstructionAssembleTest("srl e",    { 0xCB, 0x3B });
+	InstructionAssembleTest("srl h",    { 0xCB, 0x3C });
+	InstructionAssembleTest("srl l",    { 0xCB, 0x3D });
+	InstructionAssembleTest("srl (hl)", { 0xCB, 0x3E });
+	InstructionAssembleTest("srl a",    { 0xCB, 0x3F });
+}
+
+TEST_F(AssemblerTest, rotate_ixiy_indirect)
+{
+	InstructionAssembleTest("rlc (ix+1)", { 0xDD, 0xCB, 0x06, 0x01 });
+	InstructionAssembleTest("rlc (iy+1)", { 0xFD, 0xCB, 0x06, 0x01 });
+
+	InstructionAssembleTest("rrc (ix+1)", { 0xDD, 0xCB, 0x0E, 0x01 });
+	InstructionAssembleTest("rrc (iy+1)", { 0xFD, 0xCB, 0x0E, 0x01 });
+
+	InstructionAssembleTest("rl (ix+1)", { 0xDD, 0xCB, 0x16, 0x01 });
+	InstructionAssembleTest("rl (iy+1)", { 0xFD, 0xCB, 0x16, 0x01 });
+
+	InstructionAssembleTest("rr (ix+1)", { 0xDD, 0xCB, 0x1E, 0x01 });
+	InstructionAssembleTest("rr (iy+1)", { 0xFD, 0xCB, 0x1E, 0x01 });
+
+	InstructionAssembleTest("sla (ix+1)", { 0xDD, 0xCB, 0x26, 0x01 });
+	InstructionAssembleTest("sla (iy+1)", { 0xFD, 0xCB, 0x26, 0x01 });
+
+	InstructionAssembleTest("sra (ix+1)", { 0xDD, 0xCB, 0x2E, 0x01 });
+	InstructionAssembleTest("sra (iy+1)", { 0xFD, 0xCB, 0x2E, 0x01 });
+
+	InstructionAssembleTest("srl (ix+1)", { 0xDD, 0xCB, 0x3E, 0x01 });
+	InstructionAssembleTest("srl (iy+1)", { 0xFD, 0xCB, 0x3E, 0x01 });
+}
+
