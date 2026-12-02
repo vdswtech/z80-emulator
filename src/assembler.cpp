@@ -70,6 +70,23 @@ string_to_bytes_map_t LD_X_A_TO_BYTES =
 	{"r", {0xED, 0x4F}},
 };
 
+// Map XX r instructions to their base opcode before bitwise-or with the 8-bit register id.
+string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND = 
+{
+	{"sub", {0x90}},
+	{"and", {0xA0}},
+	{"xor", {0xA8}},
+	{"or", {0xB0}},
+	{"cp", {0xB8}},
+	{"rlc", {0xCB, 0x00}},
+	{"rrc", {0xCB, 0x08}},
+	{"rl", {0xCB, 0x10}},
+	{"rr", {0xCB, 0x18}},
+	{"sla", {0xCB, 0x20}},
+	{"sra", {0xCB, 0x28}},
+	{"srl", {0xCB, 0x38}},
+};
+
 /**
  * Encode a single instruction to its corresponding bytes.
  *
@@ -82,7 +99,8 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	int end_of_mnemonic = instruction.find(' ');
 	std::string_view mnemonic = instruction.substr(0, end_of_mnemonic);
 	operands_t operands = get_operands(instruction, end_of_mnemonic);
-	if (operands.size() == 0)
+	size_t num_operands = operands.size();
+	if (num_operands == 0)
 	{
 		bytes = encode_from_lookup(MNEMONIC_TO_BYTES_0_OPERANDS, mnemonic);
 		if (bytes.empty())
@@ -94,7 +112,35 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			return bytes;
 		}
 	}
-	else if (mnemonic == "ld")
+	else if (num_operands == 1)
+	{
+		std::string_view operand = operands[0];
+		if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
+		{
+			bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND, mnemonic);
+			if (!bytes.empty())
+			{
+				bytes.back() |= reg8_id;
+				return bytes;
+			}
+			// otherwise, continue checking cases
+		}
+		else if (operand.starts_with("(i"))
+		{
+			bytes_t opcode_bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND, mnemonic);
+			if (!bytes.empty())
+			{
+				push_back_index_reg_byte_indirect(bytes, operand);
+				bytes.append_range(opcode_bytes);
+				bytes.back() |= 0b110; // (ii+d) instructions use the id of (hl), which is 110
+				push_back_offset8(bytes, operand);
+				return bytes;
+			}
+			// otherwise, continue checking cases
+		}
+	}
+
+	if (mnemonic == "ld")
 	{
 		assert_operands_is_length(operands, 2);
 		std::string_view operand1 = operands[0];
