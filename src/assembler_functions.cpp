@@ -412,3 +412,25 @@ bytes_t encode_from_lookup(string_to_bytes_map_t lookup_table, std::string_view 
 		return {};
 	}
 }
+
+bytes_t encode_1_reg8_operand_instruction(bytes_t opcode_bytes, std::string_view operand) 
+{
+	if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
+	{
+		opcode_bytes.back() |= reg8_id;
+		return opcode_bytes;
+	}
+	else if (operand.starts_with("(i"))
+	{
+		bytes_t bytes = {};
+		push_back_index_reg_byte_indirect(bytes, operand);
+		bytes.append_range(opcode_bytes);
+		bytes.back() |= 0b110; // (ii+d) instructions use the id of (hl), which is 110
+		push_back_offset8(bytes, operand);
+		return bytes;
+	}
+	else
+	{
+		throw std::invalid_argument(std::format("Invalid operand {} for 1-reg8-operand instruction", operand));
+	}
+}

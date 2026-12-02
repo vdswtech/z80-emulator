@@ -26,5 +26,6 @@ void push_back_index_reg_byte(bytes_t& bytes, std::string_view index_reg_string)
 void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_reg_string);
 
 bytes_t encode_from_lookup(string_to_bytes_map_t lookup_table, std::string_view key);
+bytes_t encode_1_reg8_operand_instruction(bytes_t opcode_bytes, std::string_view operand);
 
 #endif

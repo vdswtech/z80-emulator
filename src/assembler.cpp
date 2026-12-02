@@ -115,28 +115,10 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	else if (num_operands == 1)
 	{
 		std::string_view operand = operands[0];
-		if (byte reg8_id = reg8_to_id(operand); reg8_id != 0xFF)
+		bytes_t opcode_bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND, mnemonic);
+		if (!opcode_bytes.empty())
 		{
-			bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND, mnemonic);
-			if (!bytes.empty())
-			{
-				bytes.back() |= reg8_id;
-				return bytes;
-			}
-			// otherwise, continue checking cases
-		}
-		else if (operand.starts_with("(i"))
-		{
-			bytes_t opcode_bytes = encode_from_lookup(MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND, mnemonic);
-			if (!opcode_bytes.empty())
-			{
-				push_back_index_reg_byte_indirect(bytes, operand);
-				bytes.append_range(opcode_bytes);
-				bytes.back() |= 0b110; // (ii+d) instructions use the id of (hl), which is 110
-				push_back_offset8(bytes, operand);
-				return bytes;
-			}
-			// otherwise, continue checking cases
+			return encode_1_reg8_operand_instruction(opcode_bytes, operand);
 		}
 	}
 
