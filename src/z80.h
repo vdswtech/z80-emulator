@@ -26,7 +26,6 @@ class Z80
 		std::uint8_t general_purpose_registers[16]; // register memory location
 		Memory* memory;                             // System RAM
 		bool running;                               // Is system running?
-		FLAGS reg_flag[7];                          // Each register should hold what their flags are
 
 		// general purpose registers
 		uint8_t* a {}; // Accumulator
