@@ -15,20 +15,75 @@ void FLAGS::reset_carry() { carry= false; }
 
 void z80_add(byte* modify, byte* adding, FLAGS* flags)
 {
-	if ((*adding) > 0xFF - (*modify))
+	byte result = (*modify) + (*adding);
+
+	// add/subtract
+	flags->reset_addsubtract();
+
+	// sign
+	byte sign_result = result & 0x80;
+	if (sign_result)
 	{
-		flags->set_carry();
-		flags->set_parityoverflow();
+		flags->set_sign();
 	}
-	(*modify) += (*adding);
-	if ((*modify) == 0)
+	else
+	{
+		flags->reset_sign();
+	}
+
+	// zero
+	if (result == 0)
 	{
 		flags->set_zero();
 	}
-	if ((*modify) & 0b000 && ! ((*adding) & 0b000))
+	else
+	{
+		flags->reset_zero();
+	}
+
+	// parity/overflow
+	// technique borrowed from Z80 manual, p81
+	// overflow only happens when both addends have same sign and result is different sign
+	// so you can simply check that the result has different signs from both addends.
+	byte sign_modify = (*modify) & 0x80;
+	byte sign_adding = (*adding) & 0x80;
+	if (sign_result != sign_modify && sign_result != sign_adding)
+	{
+		flags->set_parityoverflow();
+	}
+	else
+	{
+		flags->reset_parityoverflow();
+	}
+
+	// carry
+	// note that having a carry from 7th bit is distinct from parity/overflow
+	//   11000000 (-64)
+	// + 01111111 (127) 
+	//  101111111 (63) carry, no overflow
+	// you should be able to detect carry from 7th bit if the result is smaller than the original number
+	// as that means the bits rolled over
+	if (result < (*modify))
+	{
+		flags->set_carry();
+	}
+	else
+	{
+		flags->reset_carry();
+	}
+
+	// half carry
+	// do the same thing as carry, but bit mask for the first 4 bits
+	if ((result & 0b1111) < ((*modify) & 0b1111))
 	{
 		flags->set_halfcarry();
 	}
+	else
+	{
+		flags->reset_halfcarry();
+	}
+	
+	(*modify) = result;
 }
 
 void z80_add(byte* reg, byte value, FLAGS* flags)
