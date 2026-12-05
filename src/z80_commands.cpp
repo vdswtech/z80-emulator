@@ -6,9 +6,20 @@ void FLAGS::set_halfcarry() { halfcarry= true; }
 void FLAGS::set_parityoverflow() { parityoverflow= true; }
 void FLAGS::set_addsubtract() { addsubtract= true; }
 void FLAGS::set_carry() { carry= true; }
+void FLAGS::reset_sign() { sign = false; }
+void FLAGS::reset_zero() { zero= false; }
+void FLAGS::reset_halfcarry() { halfcarry= false; }
+void FLAGS::reset_parityoverflow() { parityoverflow= false; }
+void FLAGS::reset_addsubtract() { addsubtract= false; }
+void FLAGS::reset_carry() { carry= false; }
 
 void z80_add(byte* modify, byte* adding, FLAGS* flags)
 {
+	if ((*adding) > 0xFF - (*modify))
+	{
+		flags->set_carry();
+		flags->set_parityoverflow();
+	}
 	(*modify) += (*adding);
 	if ((*modify) == 0)
 	{
@@ -17,11 +28,6 @@ void z80_add(byte* modify, byte* adding, FLAGS* flags)
 	if ((*modify) & 0b000 && ! ((*adding) & 0b000))
 	{
 		flags->set_halfcarry();
-	}
-	if ((*adding) > 0xFF - (*modify))
-	{
-		flags->set_carry();
-		flags->set_parityoverflow();
 	}
 }
 

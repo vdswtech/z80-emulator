@@ -40,6 +40,12 @@ struct FLAGS
 	void set_parityoverflow();
 	void set_addsubtract();
 	void set_carry();
+	void reset_sign();
+	void reset_zero();
+	void reset_halfcarry();
+	void reset_parityoverflow();
+	void reset_addsubtract();
+	void reset_carry();
 	byte result();
 };
 
