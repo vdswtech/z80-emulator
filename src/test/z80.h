@@ -16,4 +16,11 @@ class Z80_COMMANDS : public testing::Test
 		word reg;
 };
 
+class Z80_INSTRUCT : public testing::Test
+{
+	protected:
+		INSTRUCTION instruction;
+		uint8_t f;
+};
+
 #endif
