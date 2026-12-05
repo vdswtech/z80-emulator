@@ -71,10 +71,10 @@ TEST_F(Z80_COMMANDS, add_by_reg_zero_flag_check)
 	z80_add(&reg1, &reg2, &flags);
 	EXPECT_FALSE(flags.sign);
 	EXPECT_TRUE(flags.zero);
-	EXPECT_FALSE(flags.halfcarry);
+	EXPECT_TRUE(flags.halfcarry);
 	EXPECT_FALSE(flags.parityoverflow);
 	EXPECT_FALSE(flags.addsubtract);
-	EXPECT_FALSE(flags.carry);
+	EXPECT_TRUE(flags.carry);
 }
 
 TEST_F(Z80_COMMANDS, add_by_reg_flag_check)
@@ -84,8 +84,8 @@ TEST_F(Z80_COMMANDS, add_by_reg_flag_check)
 	z80_add(&reg1, &reg2, &flags);
 	EXPECT_FALSE(flags.sign);
 	EXPECT_FALSE(flags.zero);
-	EXPECT_FALSE(flags.halfcarry);
-	EXPECT_TRUE(flags.parityoverflow);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
 	EXPECT_FALSE(flags.addsubtract);
 	EXPECT_TRUE(flags.carry);
 }
