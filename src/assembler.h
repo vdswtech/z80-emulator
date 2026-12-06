@@ -2,6 +2,7 @@
 #define __ASSEMBLER_H__
 
 #include <cstdint>
+#include <istream>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -21,6 +22,7 @@ class Assembler
 	public:
 		Assembler(Memory *memory);
 		bytes_t encode_instruction(std::string_view instruction);
+		bytes_t encode_program(std::istream program);
 		void write_all(bytes_t bytes);
 };
 

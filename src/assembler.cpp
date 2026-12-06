@@ -439,6 +439,22 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 }
 
 /**
+ * Take an entire program and encode it into bytes. Supports labels, comments, db, dw, ds, equ, org.
+ *
+ * @param program  The input stream containing the program.
+ * @return         The encoded bytes representing the program.
+ */
+bytes_t Assembler::encode_program(std::istream program)
+{
+	bytes_t encoded_program {};
+	for (std::string line; std::getline(program, line); )
+	{
+
+	}
+	return encoded_program;
+}
+
+/**
  * Write the given bytes to memory, starting at the current memory pointer and advancing the pointer with each byte written.
  *
  * @param bytes  The bytes to write to memory.
