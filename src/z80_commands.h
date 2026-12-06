@@ -43,24 +43,31 @@ struct FLAGS
 	byte result();
 };
 
-void z80_add(byte* modify, byte* adding, FLAGS* flags); // Add register adding to register modify
-void z80_add(byte* reg, byte value, FLAGS* flags);         // Add value to reg
-void z80_and(byte* reg1, byte* reg2, FLAGS* flags);                                               // Set register a to register a and reg
-void z80_and(byte* reg, byte value, FLAGS* flags);                                                // Set register a to register a and value
-void z80_dec8(byte* reg, FLAGS* flags);                                                           // Decrement 8 bit register reg
-void z80_dec16(word* registers, FLAGS* flags);                                                    // Decrement 16 bit register
-void z80_halt(bool* running);                                                                     // Updates running flag so program will stop
-void z80_inc8(byte* reg, FLAGS* flags);                                                           // Increment 8 bit register
-void z80_inc16(word* registers, FLAGS* flags);                                                    // Increment a 16 bit register
-void z80_ld(byte* to, byte* from);                                                                // Load register from to register to
-void z80_ld_value(byte* reg, byte value);                                                         // Load value into register reg
-void z80_ld(word* register16, byte upper_memory, byte lower_memory);                              // Load 16bit register with upper and lower memory values
-void z80_nop();                                                                                   // Do nothing.
-void z80_or(byte* reg1, byte* reg2, FLAGS* flags);                                                // Register a becomes register a | register reg
-void z80_or(byte* reg, byte value, FLAGS* flags);                                                 // Register a becomes register a | byte value
-void z80_sub(byte* reg1, byte* reg2, FLAGS* flags);         // Subtract value of reg from register a
-void z80_sub(byte* reg, byte value, FLAGS* flags);         // Subtract value from register a
-void z80_xor(byte* reg1, byte* reg2, FLAGS* flags);                                               // Register a xor reg
-void z80_xor(byte* reg, byte value, FLAGS* flags);                                                // Register a xor value
+void z80_adc(byte* reg1, byte* reg2, FLAGS* flags);                  // Add adding carry flag to reg1
+void z80_add(byte* reg1, byte* reg2, FLAGS* flags);                  // Add register adding to register reg1
+void z80_add(byte* reg, byte value, FLAGS* flags);                   // Add value to reg
+void z80_and(byte* reg1, byte* reg2, FLAGS* flags);                  // Set register a to register a and reg
+void z80_and(byte* reg, byte value, FLAGS* flags);                   // Set register a to register a and value
+void z80_ccf(FLAGS* flags);                                          // Flip the Carry flag bit
+void z80_dec8(byte* reg, FLAGS* flags);                              // Decrement 8 bit register reg
+void z80_dec16(word* registers, FLAGS* flags);                       // Decrement 16 bit register
+void z80_halt(bool* running);                                        // Updates running flag so program will stop
+void z80_inc8(byte* reg, FLAGS* flags);                              // Increment 8 bit register
+void z80_inc16(word* registers, FLAGS* flags);                       // Increment a 16 bit register
+void z80_ld(byte* to, byte* from);                                   // Load register from to register to
+void z80_ld_value(byte* reg, byte value);                            // Load value into register reg
+void z80_ld(word* register16, byte upper_memory, byte lower_memory); // Load 16bit register with upper and lower memory values
+void z80_nop();                                                      // Do nothing.
+void z80_or(byte* reg1, byte* reg2, FLAGS* flags);                   // Register a becomes register a | register reg
+void z80_or(byte* reg, byte value, FLAGS* flags);                    // Register a becomes register a | byte value
+void z80_rlca(byte* reg, FLAGS* flags);                              // Rotate register 1 bit left. Bit 7 is copied to carry flag and bit 0.
+void z80_rla(byte* reg, FLAGS* flags);                               // Rotate register 1 bit left. Bit 7 is carried to the carry flag and the old carry flag is carried to bit 7
+void z80_rrca(byte* reg, FLAGS* flags);                              // Rotate register 1 bit right. Bit 0 is copied to the carry flag and bit 7
+void z80_rra(byte* reg, FLAGS* flags);                               // Rotate register 1 bit right. Bit 0 is caried to the carry flag and the old carry flag is carried to bit 7
+void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags);                  // Subtract reg2 and carry flag from reg1
+void z80_sub(byte* reg1, byte* reg2, FLAGS* flags);                  // Subtract value of reg from register a
+void z80_sub(byte* reg, byte value, FLAGS* flags);                   // Subtract value from register a
+void z80_xor(byte* reg1, byte* reg2, FLAGS* flags);                  // Register a xor reg
+void z80_xor(byte* reg, byte value, FLAGS* flags);                   // Register a xor value
 
 #endif

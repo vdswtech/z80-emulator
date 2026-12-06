@@ -7,18 +7,38 @@ void FLAGS::set_parityoverflow() { parityoverflow= true; }
 void FLAGS::set_addsubtract() { addsubtract= true; }
 void FLAGS::set_carry() { carry= true; }
 
-void z80_add(byte* modify, byte* adding, FLAGS* flags)
+void z80_adc(byte* reg1, byte* reg2, FLAGS* flags)
 {
-	(*modify) += (*adding);
-	if ((*modify) == 0)
+	(*reg1) += (*reg2);
+	if (flags->carry)
+		(*reg1) += 1;
+	if ((*reg1) == 0)
 	{
 		flags->set_zero();
 	}
-	if ((*modify) & 0b000 && ! ((*adding) & 0b000))
+	if ((*reg1) & 0b000 && ! ((*reg2) & 0b000))
 	{
 		flags->set_halfcarry();
 	}
-	if ((*adding) > 0xFF - (*modify))
+	if ((*reg2) > 0xFF - (*reg1))
+	{
+		flags->set_carry();
+		flags->set_parityoverflow();
+	}
+}
+
+void z80_add(byte* reg1, byte* reg2, FLAGS* flags)
+{
+	(*reg1) += (*reg2);
+	if ((*reg1) == 0)
+	{
+		flags->set_zero();
+	}
+	if ((*reg1) & 0b000 && ! ((*reg2) & 0b000))
+	{
+		flags->set_halfcarry();
+	}
+	if ((*reg2) > 0xFF - (*reg1))
 	{
 		flags->set_carry();
 		flags->set_parityoverflow();
@@ -46,11 +66,37 @@ void z80_add(byte* reg, byte value, FLAGS* flags)
 void z80_and(byte* reg1, byte* reg2, FLAGS* flags)
 {
 	(*reg1) &= (*reg2);
+	if ((*reg1) == 0)
+	{
+		flags->set_zero();
+	}
+	if ((*reg1) > 0xFF - (*reg2))
+	{
+		flags->set_carry();
+		flags->set_parityoverflow();
+	}
 }
 
 void z80_and(byte* reg, byte value, FLAGS* flags)
 {
 	(*reg) &= value;
+	if ((*reg) == 0)
+	{
+		flags->set_zero();
+	}
+	if ((*reg) > 0xFF - value)
+	{
+		flags->set_carry();
+		flags->set_parityoverflow();
+	}
+}
+
+void z80_ccf(FLAGS* flags)
+{
+	if (flags->carry == true)
+		flags->carry = false;
+	else
+		flags->carry = true;
 }
 
 void z80_dec8(byte* reg, FLAGS* flags)
@@ -112,29 +158,141 @@ void z80_nop()
 void z80_or(byte* reg1, byte* reg2, FLAGS* flags)
 {
 	(*reg1) |= (*reg2);
+	if ((*reg1) == 0)
+	{
+		flags->set_zero();
+	}
 }
 
 void z80_or(byte* reg, byte value, FLAGS* flags)
 {
 	(*reg) |= value;
+	if ((*reg) == 0)
+	{
+		flags->set_zero();
+	}
+}
+
+void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags)
+{
+	if ((*reg1) == 0)
+	{
+		flags->set_sign();
+	}
+	(*reg1) -= (*reg2);
+	if (flags->carry)
+		(*reg1) -= 1;
+	if ((*reg1) == 0)
+	{
+		flags->set_zero();
+	}
+	if((*reg1) > 128)
+	{
+		flags->set_sign();
+	}
+	if((*reg1) > 128)
+	{
+		flags->set_sign();
+		flags->set_carry();
+	}
+	if (((*reg1) | 0b000) == 0)
+	{
+		flags->set_halfcarry();
+	}
+}
+
+void z80_rlca(byte* reg, FLAGS* flags)
+{
+	flags->carry = ((*reg) >> 6) & 1;
+	(*reg) <<= 1;
+	(*reg) |= flags->carry;
+}
+
+void z80_rla(byte* reg, FLAGS* flags)
+{
+	bool carry = flags->carry;
+	flags->carry = ((*reg) >> 6) & 1;
+	(*reg) <<= 1;
+	(*reg) |= carry;
+}
+
+void z80_rrca(byte* reg, FLAGS* flags)
+{
+	flags->carry = (*reg) & 1;
+	(*reg) >>= 1;
+	(*reg) |= flags->carry;
+}
+
+void z80_rra(byte* reg, FLAGS* flags)
+{
+	bool carry = flags->carry;
+	flags->carry = (*reg) & 1;
+	(*reg) >>= 1;
+	(*reg) |= carry;
 }
 
 void z80_sub(byte* reg1, byte* reg2, FLAGS* flags)
 {
+	if ((*reg1) == 0)
+	{
+		flags->set_sign();
+	}
 	(*reg1) -= (*reg2);
+	if ((*reg1) == 0)
+	{
+		flags->set_zero();
+	}
+	if((*reg1) > 128)
+	{
+		flags->set_sign();
+	}
+	if((*reg1) > 128)
+	{
+		flags->set_sign();
+		flags->set_carry();
+	}
+	if (((*reg1) | 0b000) == 0)
+	{
+		flags->set_halfcarry();
+	}
 }
 
 void z80_sub(byte* reg, byte value, FLAGS* flags)
 {
+	if ((*reg) == 0)
+	{
+		flags->set_sign();
+	}
 	(*reg) -= value;
+	if ((*reg) == 0)
+	{
+		flags->set_zero();
+	}
+	if((*reg) > 128)
+	{
+		flags->set_sign();
+		flags->set_carry();
+	}
+	if (((*reg) | 0b000) == 0)
+	{
+		flags->set_halfcarry();
+	}
 }
 
 void z80_xor(byte* reg1, byte* reg2, FLAGS* flags)
 {
 	(*reg1) ^= (*reg2);
+	if ((*reg1) == 0)
+	{
+		flags->set_zero();
+	}
 }
 
 void z80_xor(byte* reg, byte value, FLAGS* flags)
 {
 	(*reg) ^= value;
+	if ((*reg) == 0)
+	{
+		flags->set_zero();
+	}
 }
