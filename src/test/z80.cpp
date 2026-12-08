@@ -1,220 +1,534 @@
 #include "z80.h"
 #include "memory.h"
 
-Memory mem;
-Z80 z80(&mem);
+/*
+ * Z80 FLAGS test
+ */
 
-TEST (REGISTERS, general_purpose)
+TEST_F(Z80_INSTRUCT, set_flag_sign)
 {
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_b), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_c), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_d), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_e), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_f), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_h), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_l), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_a_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_b_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_c_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_d_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_e_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_f_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_h_prime), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_l_prime), 0xFF);
-	EXPECT_EQ(z80.get_af(), 0xFFFF);
-	EXPECT_EQ(z80.get_bc(), 0xFFFF);
-	EXPECT_EQ(z80.get_de(), 0xFFFF);
-	EXPECT_EQ(z80.get_hl(), 0xFFFF);
+	instruction.flags.set_sign();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b10000000);
 }
 
-TEST(REGISTERS, special_purpose)
+TEST_F(Z80_INSTRUCT, set_flag_zero)
 {
-	EXPECT_EQ(z80.get_pc(), 0);
-	EXPECT_EQ(z80.get_sp(), 0xFFFF);
-	EXPECT_EQ(z80.get_ix(), 0xFFFF);
-	EXPECT_EQ(z80.get_iy(), 0xFFFF);
+	instruction.flags.set_zero();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b01000000);
 }
 
-TEST(PROGRAM, nop_and_halt)
+TEST_F(Z80_INSTRUCT, set_flag_halfcarry)
 {
-	/*
-	 * Write program to memory
-	 * First write a no-op
-	 * Then write an halt
-	 */
-	mem.write8(0, 0);
-	mem.write8(0x1, 0x4C);
-	EXPECT_EQ(z80.get_pc(), 0);
-	EXPECT_FALSE(z80.run_status());
-	z80.step();
-	EXPECT_TRUE(z80.run_status());
-	EXPECT_EQ(z80.get_ir(), 0);
-	EXPECT_EQ(z80.get_pc(), 1);
-	z80.step();
-	EXPECT_FALSE(z80.run_status());
-	EXPECT_EQ(z80.get_ir(), 0x4C);
-	EXPECT_EQ(z80.get_pc(), 2);
+	instruction.flags.set_halfcarry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b00010000);
 }
 
-TEST(PROGRAM, increment_8bit_register)
+TEST_F(Z80_INSTRUCT, set_flag_parityoverflow)
 {
-	mem.write8(0x0, 0x3C); // Increment 'a'
-	mem.write8(0x1, 0x4);  // Increment 'b'
-	mem.write8(0x2, 0xC);  // Increment 'c'
-	mem.write8(0x3, 0x14); // Increment 'd'
-	mem.write8(0x4, 0x1C); // Increment 'e'
-	mem.write8(0x5, 0x24); // Increment 'h'
-	mem.write8(0x6, 0x2C); // Increment 'l'
-	mem.write8(0x7, 0x4C); // halt
-
-	z80.reset(); // reset from previous test
-
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_b), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_c), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_d), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_e), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_h), 0xFF);
-	EXPECT_EQ(z80.get_gp_register_state(r_l), 0xFF);
-
-	for (uint8_t i=0; i<8; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0x0);
-	EXPECT_EQ(z80.get_gp_register_state(r_b), 0x0);
-	EXPECT_EQ(z80.get_gp_register_state(r_c), 0x0);
-	EXPECT_EQ(z80.get_gp_register_state(r_d), 0x0);
-	EXPECT_EQ(z80.get_gp_register_state(r_e), 0x0);
-	EXPECT_EQ(z80.get_gp_register_state(r_h), 0x0);
-	EXPECT_EQ(z80.get_gp_register_state(r_l), 0x0);
+	instruction.flags.set_parityoverflow();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b00000100);
 }
 
-TEST(PROGRAM, increment_16bit_register)
+TEST_F(Z80_INSTRUCT, set_flag_addsubtract)
 {
-	mem.write8(0x0, 0x3);  // Increment 'BC'
-	mem.write8(0x1, 0x13); // Increment 'DE'
-	mem.write8(0x2, 0x23); // Increment 'HL'
-	mem.write8(0x3, 0x33); // Increment 'SP'
-	mem.write8(0x4, 0x4C); // halt
-
-	z80.reset(); // reset from previous test
-
-	EXPECT_EQ(z80.get_bc(), 0xFFFF); // Check register 'BC' is set to 0xFFFF
-	EXPECT_EQ(z80.get_de(), 0xFFFF); // Check register 'DE' is set to 0xFFFF
-	EXPECT_EQ(z80.get_hl(), 0xFFFF); // Check register 'HL' is set to 0xFFFF
-	EXPECT_EQ(z80.get_sp(), 0xFFFF); // Check register 'SP' is set to 0xFFFF
-
-	for (uint8_t i=0; i<5; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_bc(), 0x0); // Check register 'BC' is set to 0x0
-	EXPECT_EQ(z80.get_de(), 0x0); // Check register 'DE' is set to 0x0
-	EXPECT_EQ(z80.get_hl(), 0x0); // Check register 'HL' is set to 0x0
-	EXPECT_EQ(z80.get_sp(), 0x0); // Check register 'SP' is set to 0x0
+	instruction.flags.set_addsubtract();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b00000010);
 }
 
-TEST(PROGRAM, single_register_increment_flag_checks)
+TEST_F(Z80_INSTRUCT, set_flag_carry)
 {
-	mem.write8(0x1, 0x4);  // Increment 'b'
-	mem.write8(0x2, 0x4C); // halt
-	z80.reset(); // reset from previous test
-
-	for (uint8_t i=0; i<2; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_b), 0x0); // Check register b is set to zero
-	EXPECT_EQ(z80.get_gp_register_state(r_f), 0x54);
+	instruction.flags.set_carry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b00000001);
 }
 
-TEST(PROGRAM, multiple_register_increment_flag_checks)
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero)
 {
-	mem.write8(0x1, 0x4);  // Increment 'b'
-	mem.write8(0x2, 0x14);  // Increment 'd'
-	mem.write8(0x3, 0x4C); // halt
-	z80.reset(); // reset from previous test
-
-	for (uint8_t i=0; i<2; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_b), 0x0); // Check register b is set to zero
-	EXPECT_EQ(z80.get_gp_register_state(r_f), 0x54);
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11000000);
 }
 
-TEST(PROGRAM, load_data)
+TEST_F(Z80_INSTRUCT, set_flag_sign_halfcarry)
 {
-	mem.write8(0x1, 0x3E); // Load the location into register A
-	mem.write8(0x2, 0x2A); // Let's load the meaning of life.
-	mem.write8(0x3, 0x4C); // halt
-	z80.reset(); // reset from previous test
-
-	for (uint8_t i=0; i<3; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0x2A); // Check register a is set to 42
+	instruction.flags.set_sign();
+	instruction.flags.set_halfcarry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b10010000);
 }
 
-TEST(PROGRAM, load_multiple_data)
+TEST_F(Z80_INSTRUCT, set_flag_sign_parityoverflow)
 {
-	mem.write8(0x1, 0x3E); // Load memory into register A
-	mem.write8(0x2, 0x2A); // Let's load the meaning of life.
-	mem.write8(0x3, 0xE);  // Load memory into register C
-	mem.write8(0x4, 0x2B); // Load decimal 43 into register B
-	mem.write8(0x5, 0x4C); // halt
-	z80.reset(); // reset from previous test
-
-	for (uint8_t i=0; i<5; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0x2A); // Check register a is set to 42
-	EXPECT_EQ(z80.get_gp_register_state(r_c), 0x2B); // Check register c is set to 43
+	instruction.flags.set_sign();
+	instruction.flags.set_parityoverflow();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b10000100);
 }
 
-TEST(PROGRAM, add_reg_a_to_a)
+TEST_F(Z80_INSTRUCT, set_flag_sign_addsubtract)
 {
-	mem.write8(0x1, 0x3E); // Load memory into register A
-	mem.write8(0x2, 0x2A); // Let's load the meaning of life.
-	mem.write8(0x3, 0x87); // Add register A to register A
-	mem.write8(0x4, 0x4C); // halt
-	z80.reset(); // reset from previous test
-	
-	for (uint8_t i=0; i<4; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0x54);
+	instruction.flags.set_sign();
+	instruction.flags.set_addsubtract();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b10000010);
 }
 
-TEST(PROGRAM, add_reg_b_to_a)
+TEST_F(Z80_INSTRUCT, set_flag_sign_carry)
 {
-	mem.write8(0x1, 0x3E); // Load memory into register A
-	mem.write8(0x2, 0x00); // Let's set register A to 0
-	mem.write8(0x3, 0x6);  // Load memory into register B
-	mem.write8(0x4, 0x2A); // Let's set the memory value to the meaning of life
-	mem.write8(0x5, 0x80); // Add register B to register A
-	mem.write8(0x6, 0x4C); // halt
-	z80.reset(); // reset from previous test
-
-	for (uint8_t i=0; i<6; i++)
-		z80.step();
-
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0x2A);
+	instruction.flags.set_sign();
+	instruction.flags.set_carry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b10000001);
 }
 
-TEST(PROGRAM, multi_add_to_a)
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_halfcarry)
 {
-	z80.reset(); // reset from previous test
-	mem.write8(0x1, 0x3E); // Load memory into register A
-	mem.write8(0x2, 0x00); // Let's set register A to 0
-	mem.write8(0x3, 0x6);  // Load memory into register B
-	mem.write8(0x4, 0x2A); // Let's set the memory value to the meaning of life
-	mem.write8(0x5, 0x80); // Add register B to register A
-	mem.write8(0x6, 0x6);  // Load memory into register B Again
-	mem.write8(0x7, 0x2B); // Let's set the memory value to the meaning of life
-	mem.write8(0x8, 0x80); // Add register B to register A
-	mem.write8(0x9, 0x4C); // halt
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010000);
+}
 
-	for (uint8_t i=0; i<9; i++)
-		z80.step();
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_parityoverflow)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_parityoverflow();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11000100);
+}
 
-	EXPECT_EQ(z80.get_gp_register_state(r_a), 0x55);
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_addsubtract)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_addsubtract();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11000010);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_carry)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_carry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11000001);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_halfcarry_parityoverflow)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.flags.set_parityoverflow();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010100);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_halfcarry_addsubtract)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.flags.set_addsubtract();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010010);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_halfcarry_carry)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.flags.set_carry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010001);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_halfcarry_parityoverflow_addsubtract)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.flags.set_parityoverflow();
+	instruction.flags.set_addsubtract();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010110);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_zero_halfcarry_parityoverflow_carry)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.flags.set_parityoverflow();
+	instruction.flags.set_carry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010101);
+}
+
+TEST_F(Z80_INSTRUCT, set_flag_sign_all)
+{
+	instruction.flags.set_sign();
+	instruction.flags.set_zero();
+	instruction.flags.set_halfcarry();
+	instruction.flags.set_parityoverflow();
+	instruction.flags.set_addsubtract();
+	instruction.flags.set_carry();
+	instruction.set_flag(&f);
+	EXPECT_EQ(f, 0b11010111);
+}
+
+/*
+ * Test various commands in z80_commands.cpp
+ */
+
+TEST(COMMANDS, halt)
+{
+	bool running = true;
+	z80_halt(&running);
+	EXPECT_FALSE(running);
+}
+
+TEST_F(Z80_COMMANDS, ld_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, ld_reg_to_reg)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld(&reg2, &reg1);
+	EXPECT_EQ(reg2, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, adc_no_carry)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	z80_adc(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x54);
+}
+
+TEST_F(Z80_COMMANDS, adc_carry)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	flags.carry = true;
+	z80_adc(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x55);
+}
+
+TEST_F(Z80_COMMANDS, add_by_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_add(&reg1, 0x2A, &flags);
+	EXPECT_EQ(reg1, 0x54);
+}
+
+TEST_F(Z80_COMMANDS, add_reg_to_reg)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	z80_add(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x54);
+}
+
+TEST_F(Z80_COMMANDS, add_by_value_zero_flag_check)
+{
+	z80_ld_value(&reg1, 0xFF);
+	z80_add(&reg1, 0x1, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_TRUE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, add_by_value_flag_check)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_add(&reg1, 0xFF, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_FALSE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, add_by_reg_zero_flag_check)
+{
+	z80_ld_value(&reg1, 0xFF);
+	z80_ld_value(&reg2, 0x1);
+	z80_add(&reg1, &reg2, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_TRUE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, add_by_reg_flag_check)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0xFF);
+	z80_add(&reg1, &reg2, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_FALSE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, flip_carry_true)
+{
+	z80_ccf(&flags);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, flip_carry_false)
+{
+	flags.carry = true;
+	z80_ccf(&flags);
+	EXPECT_FALSE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, inc8)
+{
+	z80_ld_value(&reg1, 0x29);
+	z80_inc8(&reg1, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, inc16_lower)
+{
+	reg = 0x0029;
+	z80_inc16(&reg, &flags);
+	EXPECT_EQ(reg, 0x002A);
+}
+
+TEST_F(Z80_COMMANDS, inc16_upper)
+{
+	reg = 0x2A00;
+	z80_inc16(&reg, &flags);
+	EXPECT_EQ(reg, 0x2A01);
+}
+
+TEST_F(Z80_COMMANDS, dec8)
+{
+	z80_ld_value(&reg1, 0x2B);
+	z80_dec8(&reg1, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, dec16_lower)
+{
+	reg = 0x002B;
+	z80_dec16(&reg, &flags);
+	EXPECT_EQ(reg, 0x002A);
+}
+
+TEST_F(Z80_COMMANDS, dec16_upper)
+{
+	reg = 0x2B00;
+	z80_dec16(&reg, &flags);
+	EXPECT_EQ(reg, 0x2AFF);
+}
+
+TEST_F(Z80_COMMANDS, rlca_no_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	z80_rlca(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x10);
+}
+
+TEST_F(Z80_COMMANDS, rlca_no_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x48);
+	z80_rlca(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x91);
+}
+
+TEST_F(Z80_COMMANDS, rlca_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	flags.carry = true;
+	z80_rlca(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x10);
+}
+
+TEST_F(Z80_COMMANDS, rlca_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x48);
+	flags.carry = true;
+	z80_rlca(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x91);
+}
+
+TEST_F(Z80_COMMANDS, rla_no_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	z80_rla(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x10);
+}
+
+TEST_F(Z80_COMMANDS, rla_no_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x48);
+	z80_rla(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x90);
+}
+
+TEST_F(Z80_COMMANDS, rla_carry_bit0)
+{
+	flags.carry = true;
+	z80_ld_value(&reg1, 0x8);
+	z80_rla(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x11);
+}
+
+TEST_F(Z80_COMMANDS, rla_carry_bit1)
+{
+	flags.carry = true;
+	z80_ld_value(&reg1, 0x48);
+	z80_rla(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x91);
+}
+
+TEST_F(Z80_COMMANDS, rrca_no_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	z80_rrca(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x4);
+}
+
+TEST_F(Z80_COMMANDS, rrca_no_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x9);
+	z80_rrca(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x5);
+}
+
+TEST_F(Z80_COMMANDS, rrca_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	flags.carry = true;
+	z80_rrca(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x4);
+}
+
+TEST_F(Z80_COMMANDS, rrca_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x9);
+	flags.carry = true;
+	z80_rrca(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x5);
+}
+
+TEST_F(Z80_COMMANDS, rra_no_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	z80_rra(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x4);
+}
+
+TEST_F(Z80_COMMANDS, rra_no_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x9);
+	z80_rra(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x4);
+}
+
+TEST_F(Z80_COMMANDS, rra_carry_bit0)
+{
+	z80_ld_value(&reg1, 0x8);
+	flags.carry = true;
+	z80_rra(&reg1, &flags);
+	EXPECT_FALSE(flags.carry);
+	EXPECT_EQ(reg1, 0x5);
+}
+
+TEST_F(Z80_COMMANDS, rra_carry_bit1)
+{
+	z80_ld_value(&reg1, 0x9);
+	flags.carry = true;
+	z80_rra(&reg1, &flags);
+	EXPECT_TRUE(flags.carry);
+	EXPECT_EQ(reg1, 0x5);
+}
+
+TEST_F(Z80_COMMANDS, sbc_no_carry)
+{
+	z80_ld_value(&reg1, 0x2F);
+	z80_ld_value(&reg2, 0x05);
+	z80_sbc(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, sbc_carry)
+{
+	z80_ld_value(&reg1, 0x2F);
+	z80_ld_value(&reg2, 0x05);
+	flags.carry = true;
+	z80_sbc(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x29);
+}
+
+TEST_F(Z80_COMMANDS, sub_value)
+{
+	z80_ld_value(&reg1, 0x2F);
+	z80_sub(&reg1, 0x05, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, sub_value_zero_flag)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_sub(&reg1, 0x2A, &flags);
+	EXPECT_EQ(reg1, 0x0);
+	EXPECT_TRUE(flags.zero);
+}
+
+TEST_F(Z80_COMMANDS, sub_reg)
+{
+	z80_ld_value(&reg1, 0x2F);
+	z80_ld_value(&reg2, 0x05);
+	z80_sub(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, sub_reg_zero_flag)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	z80_sub(&reg1, &reg2, &flags);
+	EXPECT_EQ(reg1, 0x0);
+	EXPECT_TRUE(flags.zero);
 }

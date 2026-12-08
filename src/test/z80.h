@@ -3,5 +3,24 @@
 
 #include <gtest/gtest.h>
 #include "../z80.h"
+#include "../z80_commands.h"
+
+Memory mem;
+Z80 z80(&mem);
+
+class Z80_COMMANDS : public testing::Test
+{
+	protected:
+		FLAGS flags;
+		byte reg1, reg2;
+		word reg;
+};
+
+class Z80_INSTRUCT : public testing::Test
+{
+	protected:
+		INSTRUCTION instruction;
+		uint8_t f;
+};
 
 #endif
