@@ -306,6 +306,27 @@ TEST_F(Z80_COMMANDS, flip_carry_false)
 	EXPECT_FALSE(flags.carry);
 }
 
+TEST_F(Z80_COMMANDS, cpl_mix)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_cpl(&reg1, &flags);
+	EXPECT_EQ(reg1, 0xD5);
+}
+
+TEST_F(Z80_COMMANDS, cpl_ff)
+{
+	z80_ld_value(&reg1, 0xFF);
+	z80_cpl(&reg1, &flags);
+	EXPECT_EQ(reg1, 0x00);
+}
+
+TEST_F(Z80_COMMANDS, cpl_00)
+{
+	z80_ld_value(&reg1, 0x00);
+	z80_cpl(&reg1, &flags);
+	EXPECT_EQ(reg1, 0xFF);
+}
+
 TEST_F(Z80_COMMANDS, inc8)
 {
 	z80_ld_value(&reg1, 0x29);
@@ -499,6 +520,12 @@ TEST_F(Z80_COMMANDS, sbc_carry)
 	flags.carry = true;
 	z80_sbc(&reg1, &reg2, &flags);
 	EXPECT_EQ(reg1, 0x29);
+}
+
+TEST_F(Z80_COMMANDS, scf)
+{
+	z80_scf(&flags);
+	EXPECT_TRUE(flags.carry);
 }
 
 TEST_F(Z80_COMMANDS, sub_value)
