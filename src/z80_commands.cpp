@@ -157,6 +157,15 @@ void z80_ccf(FLAGS* flags)
 		flags->carry = true;
 }
 
+void z80_cpl(byte* reg1, FLAGS* flags)
+{
+	for (uint8_t i=0; i<8; i++)
+	{
+		(*reg1) = ((*reg1) ^ (1 << i));
+	}
+	flags->addsubtract = false;
+}
+
 void z80_dec8(byte* reg, FLAGS* flags)
 {
 	byte result = (*reg) -= 1;
@@ -364,6 +373,13 @@ void z80_rra(byte* reg, FLAGS* flags)
 	flags->carry = (*reg) & 1;
 	(*reg) >>= 1;
 	(*reg) |= carry;
+}
+
+void z80_scf(FLAGS *flags)
+{
+	flags->set_carry();
+	flags->halfcarry = false;
+	flags->addsubtract = false;
 }
 
 void z80_sub(byte* reg1, byte* reg2, FLAGS* flags)

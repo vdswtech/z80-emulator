@@ -49,6 +49,7 @@ void z80_add(byte* reg, byte value, FLAGS* flags);                   // Add valu
 void z80_and(byte* reg1, byte* reg2, FLAGS* flags);                  // Set register a to register a and reg
 void z80_and(byte* reg, byte value, FLAGS* flags);                   // Set register a to register a and value
 void z80_ccf(FLAGS* flags);                                          // Flip the Carry flag bit
+void z80_cpl(byte* reg1, FLAGS* flags);                                  // Invert register
 void z80_dec8(byte* reg, FLAGS* flags);                              // Decrement 8 bit register reg
 void z80_dec16(word* registers, FLAGS* flags);                       // Decrement 16 bit register
 void z80_halt(bool* running);                                        // Updates running flag so program will stop
@@ -65,6 +66,7 @@ void z80_rla(byte* reg, FLAGS* flags);                               // Rotate r
 void z80_rrca(byte* reg, FLAGS* flags);                              // Rotate register 1 bit right. Bit 0 is copied to the carry flag and bit 7
 void z80_rra(byte* reg, FLAGS* flags);                               // Rotate register 1 bit right. Bit 0 is caried to the carry flag and the old carry flag is carried to bit 7
 void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags);                  // Subtract reg2 and carry flag from reg1
+void z80_scf(FLAGS *flags);                                          // Set carry flag
 void z80_sub(byte* reg1, byte* reg2, FLAGS* flags);                  // Subtract value of reg from register a
 void z80_sub(byte* reg, byte value, FLAGS* flags);                   // Subtract value from register a
 void z80_xor(byte* reg1, byte* reg2, FLAGS* flags);                  // Register a xor reg
