@@ -3,6 +3,8 @@
 #include <cassert>
 #include <format>
 #include <stdexcept>
+#include <string>
+#include <unordered_map>
 
 Assembler::Assembler(Memory *memory)
 {
@@ -447,9 +449,64 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 bytes_t Assembler::encode_program(std::istream program)
 {
 	bytes_t encoded_program {};
+	uint16_t current_address = 0;
+	std::unordered_map<std::string, uint16_t> label_to_address_map {};
+	std::vector<std::string> instructions {};
 	for (std::string line; std::getline(program, line); )
 	{
+		// Label: ld a, b ; comment
+		//      ^^       ^^
+		//      c|       |s
+		//      l|       |l
+		//       i       i
+		//       s       e
 
+		size_t instruction_start {}, instruction_end {};
+		// label parsing
+		if (size_t colon_location = line.find(':'); colon_location != line.npos)
+		{
+			std::string label_name = line.substr(0, colon_location);
+			label_to_address_map[label_name] = 0;
+			instruction_start = colon_location + 1;
+		}
+		else
+		{
+			instruction_start = 0;
+		}
+
+		// comment parsing
+		if (size_t semicolon_location = line.find(';'); semicolon_location != line.npos)
+		{
+			instruction_end = semicolon_location - 1;
+		}
+		else
+		{
+			instruction_end = line.npos;
+		}
+
+		// move start/end depending on whitespace
+		while (instruction_start != line.npos && isspace(line[instruction_start]))
+		{
+			instruction_start++;
+		}
+		while (instruction_end != 0 && isspace(line[instruction_end]))
+		{
+			instruction_end--;
+		}
+		if (instruction_start < instruction_end)
+		{
+			instructions.push_back(line.substr(instruction_start, instruction_end));
+			// TODO: increment current_address based on length of instruction
+			// TODO: handle unknown label handling for instruction encoding
+			// - labels are used for "nn", "(nn)", "d" operands
+			// - found in jr, djnz, jp, call, ld instructions
+		}
+	}
+
+	// temp code to write bytes for all instructions, more complicated two-pass code comes later
+	for (auto instruction : instructions)
+	{
+		encoded_program.append_range(encode_instruction(instruction));
 	}
 	return encoded_program;
 }
