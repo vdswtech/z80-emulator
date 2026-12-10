@@ -258,6 +258,27 @@ void z80_dec16(word* registers)
 	(*registers) -= 1;
 }
 
+void z80_ex(word* reg, word* reg_p)
+{
+	word tmp = (*reg);
+	(*reg) = (*reg_p);
+	(*reg_p) = tmp;
+}
+
+void z80_exx(word* BC, word* BC_p, word* DE, word* DE_p, word* HL, word* HL_p)
+{
+	word tmp;
+	tmp = (*BC);
+	(*BC) = (*BC_p);
+	(*BC_p) = tmp;
+	tmp = (*DE);
+	(*DE) = (*DE_p);
+	(*DE_p) = tmp;
+	tmp = (*HL);
+	(*HL) = (*HL_p);
+	(*HL_p) = tmp;
+}
+
 void z80_halt(bool* running)
 {
 	(*running) = false;
@@ -295,6 +316,31 @@ void z80_inc8(byte* reg, FLAGS* flags)
 void z80_inc16(word* registers)
 {
 	(*registers) += 1;
+}
+
+void z80_jp(word* pc, word* nn)
+{
+	(*pc) = (*nn);
+}
+
+void z80_jp(word* pc, word* nn, FLAGS* flags)
+{
+	if (! flags->sign)
+	{
+		(*pc) = (*nn);
+	}
+	else if (! flags->parityoverflow)
+	{
+		(*pc) = (*nn);
+	}
+	else if (! flags->carry)
+	{
+		(*pc) = (*nn);
+	}
+	else if (! flags->zero)
+	{
+		(*pc) = (*nn);
+	}
 }
 
 void z80_ld(byte* to, byte* from)
