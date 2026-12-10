@@ -257,6 +257,23 @@ void z80_jp(word* pc, word* nn, FLAGS* flags)
 		(*pc) = (*nn);
 }
 
+void z80_jr(word* pc, int  jmp)
+{
+	(*pc) += jmp;
+}
+
+void z80_jr(word* pc, int  jmp, FLAGS* flags)
+{
+	if (! flags->sign)
+		(*pc) += jmp;
+	else if (! flags->parityoverflow)
+		(*pc) += jmp;
+	else if (! flags->carry)
+		(*pc) += jmp;
+	else if (! flags->zero)
+		(*pc) += jmp;
+}
+
 void z80_ld(byte* to, byte* from)
 {
 	(*to) = (*from);
