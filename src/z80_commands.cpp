@@ -121,6 +121,64 @@ void z80_add(byte* reg, byte value, FLAGS* flags)
 	(*reg) = result;
 }
 
+void z80_add_word(word* reg1, word* reg2, FLAGS* flags)
+{
+	word result = (*reg1) + (*reg2);
+	word sign_result = result & 0x80;
+	word sign_reg1 = (*reg1) & 0x80;
+	word sign_reg2 = (*reg2) & 0x80;
+	if (sign_result)
+	{
+		flags->set_sign();
+	}
+	if (result == 0)
+	{
+		flags->set_zero();
+	}
+	if ((result & 0b1111) < ((*reg1) & 0b1111))
+	{
+		flags->set_halfcarry();
+	}
+	if (result < (*reg2))
+	{
+		flags->set_carry();
+	}
+	if (sign_result != sign_reg1 && sign_result != sign_reg2)
+	{
+		flags->set_parityoverflow();
+	}
+	(*reg1) = result;
+}
+
+void z80_add_word(word* reg, word value, FLAGS* flags)
+{
+	word result = (*reg) + value;
+	word sign_result = result & 0x80;
+	word sign_reg = (*reg) & 0x80;
+	word sign_value = value & 0x80;
+	if (sign_result)
+	{
+		flags->set_sign();
+	}
+	if (result == 0)
+	{
+		flags->set_zero();
+	}
+	if ((result & 0b1111) < ((*reg) & 0b1111))
+	{
+		flags->set_halfcarry();
+	}
+	if (result < value)
+	{
+		flags->set_carry();
+	}
+	if (sign_result != sign_reg && sign_result != sign_value)
+	{
+		flags->set_parityoverflow();
+	}
+	(*reg) = result;
+}
+
 void z80_and(byte* reg1, byte* reg2, FLAGS* flags)
 {
 	(*reg1) &= (*reg2);
@@ -252,6 +310,16 @@ void z80_ld_value(byte* reg, byte value)
 void z80_ld(word* register16, byte upper_memory, byte lower_memory)
 {
 	(*register16) = ((word)upper_memory << 8 | lower_memory);
+}
+
+void z80_ld_value(word* reg, word value)
+{
+	(*reg) = value;
+}
+
+void z80_ld(word* reg1, word* reg2)
+{
+	(*reg1) = (*reg2);
 }
 
 void z80_nop()

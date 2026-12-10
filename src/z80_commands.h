@@ -46,10 +46,12 @@ struct FLAGS
 void z80_adc(byte* reg1, byte* reg2, FLAGS* flags);                  // Add adding carry flag to reg1
 void z80_add(byte* reg1, byte* reg2, FLAGS* flags);                  // Add register adding to register reg1
 void z80_add(byte* reg, byte value, FLAGS* flags);                   // Add value to reg
+void z80_add_word(word* reg1, word* reg2, FLAGS* flags);             // Add two registers together
+void z80_add_word(word* reg, word value, FLAGS* flags);              // Add register and value
 void z80_and(byte* reg1, byte* reg2, FLAGS* flags);                  // Set register a to register a and reg
 void z80_and(byte* reg, byte value, FLAGS* flags);                   // Set register a to register a and value
 void z80_ccf(FLAGS* flags);                                          // Flip the Carry flag bit
-void z80_cpl(byte* reg1, FLAGS* flags);                                  // Invert register
+void z80_cpl(byte* reg1, FLAGS* flags);                              // Invert register
 void z80_dec8(byte* reg, FLAGS* flags);                              // Decrement 8 bit register reg
 void z80_dec16(word* registers, FLAGS* flags);                       // Decrement 16 bit register
 void z80_halt(bool* running);                                        // Updates running flag so program will stop
@@ -58,6 +60,8 @@ void z80_inc16(word* registers, FLAGS* flags);                       // Incremen
 void z80_ld(byte* to, byte* from);                                   // Load register from to register to
 void z80_ld_value(byte* reg, byte value);                            // Load value into register reg
 void z80_ld(word* register16, byte upper_memory, byte lower_memory); // Load 16bit register with upper and lower memory values
+void z80_ld_value(word* reg, word value);                       // Load 16 bit value into 16 bit register
+void z80_ld(word* reg1, word reg2);                             // Load 16 bit register into 16 bit register
 void z80_nop();                                                      // Do nothing.
 void z80_or(byte* reg1, byte* reg2, FLAGS* flags);                   // Register a becomes register a | register reg
 void z80_or(byte* reg, byte value, FLAGS* flags);                    // Register a becomes register a | byte value
