@@ -211,6 +211,12 @@ TEST_F(Z80_COMMANDS, ld_reg_to_reg)
 	EXPECT_EQ(reg2, 0x2A);
 }
 
+TEST_F(Z80_COMMANDS, ld_16_bit_value)
+{
+	z80_ld_value(&reg3, 0x4242);
+	EXPECT_EQ(reg3, 0x4242);
+}
+
 TEST_F(Z80_COMMANDS, adc_no_carry)
 {
 	z80_ld_value(&reg1, 0x2A);
@@ -293,6 +299,71 @@ TEST_F(Z80_COMMANDS, add_by_reg_flag_check)
 	EXPECT_TRUE(flags.carry);
 }
 
+TEST_F(Z80_COMMANDS, word_add_by_value)
+{
+	z80_ld_value(&reg3, 0x2A2A);
+	z80_add_word(&reg3, 0x2A2A, &flags);
+	EXPECT_EQ(reg3, 0x5454);
+}
+
+TEST_F(Z80_COMMANDS, wordd_add_two_reg)
+{
+	z80_ld_value(&reg3, 0x2A2A);
+	z80_ld_value(&reg4, 0x2A2A);
+	z80_add_word(&reg3, &reg4, &flags);
+	EXPECT_EQ(reg3, 0x5454);
+}
+
+TEST_F(Z80_COMMANDS, add_by_value_word_zero_flag_check)
+{
+	z80_ld_value(&reg1, 0xFF);
+	z80_add(&reg1, 0x1, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_TRUE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, add_by_value_word_flag_check)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_add(&reg1, 0xFF, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_FALSE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, add_by_reg_word_zero_flag_check)
+{
+	z80_ld_value(&reg1, 0xFF);
+	z80_ld_value(&reg2, 0x1);
+	z80_add(&reg1, &reg2, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_TRUE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
+TEST_F(Z80_COMMANDS, add_by_word_reg_flag_check)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0xFF);
+	z80_add(&reg1, &reg2, &flags);
+	EXPECT_FALSE(flags.sign);
+	EXPECT_FALSE(flags.zero);
+	EXPECT_TRUE(flags.halfcarry);
+	EXPECT_FALSE(flags.parityoverflow);
+	EXPECT_FALSE(flags.addsubtract);
+	EXPECT_TRUE(flags.carry);
+}
+
 TEST_F(Z80_COMMANDS, flip_carry_true)
 {
 	z80_ccf(&flags);
@@ -336,16 +407,16 @@ TEST_F(Z80_COMMANDS, inc8)
 
 TEST_F(Z80_COMMANDS, inc16_lower)
 {
-	reg = 0x0029;
-	z80_inc16(&reg, &flags);
-	EXPECT_EQ(reg, 0x002A);
+	reg3 = 0x0029;
+	z80_inc16(&reg3, &flags);
+	EXPECT_EQ(reg3, 0x002A);
 }
 
 TEST_F(Z80_COMMANDS, inc16_upper)
 {
-	reg = 0x2A00;
-	z80_inc16(&reg, &flags);
-	EXPECT_EQ(reg, 0x2A01);
+	reg3 = 0x2A00;
+	z80_inc16(&reg3, &flags);
+	EXPECT_EQ(reg3, 0x2A01);
 }
 
 TEST_F(Z80_COMMANDS, dec8)
@@ -357,16 +428,16 @@ TEST_F(Z80_COMMANDS, dec8)
 
 TEST_F(Z80_COMMANDS, dec16_lower)
 {
-	reg = 0x002B;
-	z80_dec16(&reg, &flags);
-	EXPECT_EQ(reg, 0x002A);
+	reg3 = 0x002B;
+	z80_dec16(&reg3, &flags);
+	EXPECT_EQ(reg3, 0x002A);
 }
 
 TEST_F(Z80_COMMANDS, dec16_upper)
 {
-	reg = 0x2B00;
-	z80_dec16(&reg, &flags);
-	EXPECT_EQ(reg, 0x2AFF);
+	reg3 = 0x2B00;
+	z80_dec16(&reg3, &flags);
+	EXPECT_EQ(reg3, 0x2AFF);
 }
 
 TEST_F(Z80_COMMANDS, rlca_no_carry_bit0)

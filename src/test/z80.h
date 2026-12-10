@@ -13,7 +13,7 @@ class Z80_COMMANDS : public testing::Test
 	protected:
 		FLAGS flags;
 		byte reg1, reg2;
-		word reg;
+		word reg3, reg4;
 };
 
 class Z80_INSTRUCT : public testing::Test
