@@ -37,29 +37,17 @@ void z80_adc(byte* reg1, byte* reg2, FLAGS* flags)
 	byte sign_reg1 = (*reg1) & 0x80;
 	byte sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (flags->carry)
-	{
 		result += 1;
-	}
 	if ((*reg1) == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -70,25 +58,15 @@ void z80_add(byte* reg1, byte* reg2, FLAGS* flags)
 	byte sign_reg1 = (*reg1) & 0x80;
 	byte sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -99,25 +77,15 @@ void z80_add(byte* reg, byte value, FLAGS* flags)
 	byte sign_reg = (*reg) & 0x80;
 	byte sign_value = value & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < value)
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
 
@@ -128,25 +96,15 @@ void z80_add_word(word* reg1, word* reg2, FLAGS* flags)
 	word sign_reg1 = (*reg1) & 0x80;
 	word sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -157,25 +115,15 @@ void z80_add_word(word* reg, word value, FLAGS* flags)
 	word sign_reg = (*reg) & 0x80;
 	word sign_value = value & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < value)
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
 
@@ -183,9 +131,7 @@ void z80_and(byte* reg1, byte* reg2, FLAGS* flags)
 {
 	(*reg1) &= (*reg2);
 	if ((*reg1) == 0)
-	{
 		flags->set_zero();
-	}
 	if ((*reg1) > 0xFF - (*reg2))
 	{
 		flags->set_carry();
@@ -197,9 +143,7 @@ void z80_and(byte* reg, byte value, FLAGS* flags)
 {
 	(*reg) &= value;
 	if ((*reg) == 0)
-	{
 		flags->set_zero();
-	}
 	if ((*reg) > 0xFF - value)
 	{
 		flags->set_carry();
@@ -218,9 +162,7 @@ void z80_ccf(FLAGS* flags)
 void z80_cpl(byte* reg1, FLAGS* flags)
 {
 	for (uint8_t i=0; i<8; i++)
-	{
 		(*reg1) = ((*reg1) ^ (1 << i));
-	}
 	flags->addsubtract = false;
 }
 
@@ -231,25 +173,15 @@ void z80_dec8(byte* reg, FLAGS* flags)
 	byte sign_reg = (*reg) & 0x80;
 	byte sign_value = ((*reg) -= 1) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
 
@@ -291,25 +223,15 @@ void z80_inc8(byte* reg, FLAGS* flags)
 	byte sign_reg = (*reg) & 0x80;
 	byte sign_value = ((*reg) += 1) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
 
@@ -326,21 +248,13 @@ void z80_jp(word* pc, word* nn)
 void z80_jp(word* pc, word* nn, FLAGS* flags)
 {
 	if (! flags->sign)
-	{
 		(*pc) = (*nn);
-	}
 	else if (! flags->parityoverflow)
-	{
 		(*pc) = (*nn);
-	}
 	else if (! flags->carry)
-	{
 		(*pc) = (*nn);
-	}
 	else if (! flags->zero)
-	{
 		(*pc) = (*nn);
-	}
 }
 
 void z80_ld(byte* to, byte* from)
@@ -380,25 +294,15 @@ void z80_or(byte* reg1, byte* reg2, FLAGS* flags)
 	byte sign_reg1 = (*reg1) & 0x80;
 	byte sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -409,25 +313,15 @@ void z80_or(byte* reg, byte value, FLAGS* flags)
 	byte sign_reg = (*reg) & 0x80;
 	byte sign_value = value & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < value)
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
 
@@ -454,25 +348,15 @@ void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags)
 	byte sign_reg1 = (*reg1) & 0x80;
 	byte sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -520,25 +404,15 @@ void z80_sub(byte* reg1, byte* reg2, FLAGS* flags)
 	byte sign_reg1 = (*reg1) & 0x80;
 	byte sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -549,25 +423,15 @@ void z80_sub(byte* reg, byte value, FLAGS* flags)
 	byte sign_reg = (*reg) & 0x80;
 	byte sign_value = value & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < value)
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
 
@@ -578,25 +442,15 @@ void z80_xor(byte* reg1, byte* reg2, FLAGS* flags)
 	byte sign_reg1 = (*reg1) & 0x80;
 	byte sign_reg2 = (*reg2) & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg1) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < (*reg2))
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg1 && sign_result != sign_reg2)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg1) = result;
 }
 
@@ -608,24 +462,14 @@ void z80_xor(byte* reg, byte value, FLAGS* flags)
 	byte sign_reg = (*reg) & 0x80;
 	byte sign_value = value & 0x80;
 	if (sign_result)
-	{
 		flags->set_sign();
-	}
 	if (result == 0)
-	{
 		flags->set_zero();
-	}
 	if ((result & 0b1111) < ((*reg) & 0b1111))
-	{
 		flags->set_halfcarry();
-	}
 	if (result < value)
-	{
 		flags->set_carry();
-	}
 	if (sign_result != sign_reg && sign_result != sign_value)
-	{
 		flags->set_parityoverflow();
-	}
 	(*reg) = result;
 }
