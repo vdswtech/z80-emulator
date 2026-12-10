@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include "../z80.h"
 #include "../z80_commands.h"
+#include "../memory.h"
 
 Memory mem;
 Z80 z80(&mem);
@@ -12,7 +13,6 @@ class Z80_COMMANDS : public testing::Test
 {
 	protected:
 		FLAGS flags;
-		Memory *memory;
 		word sp;
 		byte reg1, reg2;
 		word reg3, reg4;

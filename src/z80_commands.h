@@ -54,10 +54,10 @@ void z80_and(byte* reg, byte value, FLAGS* flags);                   // Set regi
 void z80_ccf(FLAGS* flags);                                          // Flip the Carry flag bit
 void z80_cpl(byte* reg1, FLAGS* flags);                              // Invert register
 void z80_dec8(byte* reg, FLAGS* flags);                              // Decrement 8 bit register reg
-void z80_dec16(word* registers, FLAGS* flags);                       // Decrement 16 bit register
+void z80_dec16(word* registers);                                     // Decrement 16 bit register
 void z80_halt(bool* running);                                        // Updates running flag so program will stop
 void z80_inc8(byte* reg, FLAGS* flags);                              // Increment 8 bit register
-void z80_inc16(word* registers, FLAGS* flags);                       // Increment a 16 bit register
+void z80_inc16(word* registers);                                     // Increment a 16 bit register
 void z80_ld(byte* to, byte* from);                                   // Load register from to register to
 void z80_ld_value(byte* reg, byte value);                            // Load value into register reg
 void z80_ld(word* register16, byte upper_memory, byte lower_memory); // Load 16bit register with upper and lower memory values

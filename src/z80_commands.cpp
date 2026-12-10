@@ -253,7 +253,7 @@ void z80_dec8(byte* reg, FLAGS* flags)
 	(*reg) = result;
 }
 
-void z80_dec16(word* registers, FLAGS* flags)
+void z80_dec16(word* registers)
 {
 	(*registers) -= 1;
 }
@@ -292,7 +292,7 @@ void z80_inc8(byte* reg, FLAGS* flags)
 	(*reg) = result;
 }
 
-void z80_inc16(word* registers, FLAGS* flags)
+void z80_inc16(word* registers)
 {
 	(*registers) += 1;
 }

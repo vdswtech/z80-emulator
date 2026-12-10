@@ -1,5 +1,4 @@
 #include "z80.h"
-#include "memory.h"
 
 /*
  * Z80 FLAGS test
@@ -408,14 +407,14 @@ TEST_F(Z80_COMMANDS, inc8)
 TEST_F(Z80_COMMANDS, inc16_lower)
 {
 	reg3 = 0x0029;
-	z80_inc16(&reg3, &flags);
+	z80_inc16(&reg3);
 	EXPECT_EQ(reg3, 0x002A);
 }
 
 TEST_F(Z80_COMMANDS, inc16_upper)
 {
 	reg3 = 0x2A00;
-	z80_inc16(&reg3, &flags);
+	z80_inc16(&reg3);
 	EXPECT_EQ(reg3, 0x2A01);
 }
 
@@ -429,36 +428,36 @@ TEST_F(Z80_COMMANDS, dec8)
 TEST_F(Z80_COMMANDS, dec16_lower)
 {
 	reg3 = 0x002B;
-	z80_dec16(&reg3, &flags);
+	z80_dec16(&reg3);
 	EXPECT_EQ(reg3, 0x002A);
 }
 
 TEST_F(Z80_COMMANDS, dec16_upper)
 {
 	reg3 = 0x2B00;
-	z80_dec16(&reg3, &flags);
+	z80_dec16(&reg3);
 	EXPECT_EQ(reg3, 0x2AFF);
 }
 
 TEST_F(Z80_COMMANDS, push_reg)
 {
-	sp = 0xFFFF;
+	sp = 10;
 	z80_ld_value(&reg1, 0x48);
 	z80_ld_value(&reg2, 0x42);
-	z80_push(&sp, &reg1, &reg2, memory);
-	EXPECT_EQ(memory->read8(8), 0x42);
-	EXPECT_EQ(memory->read8(9), 0x48);
+	z80_push(&sp, &reg1, &reg2, &mem);
+	EXPECT_EQ(mem.read8(8), 0x42);
+	EXPECT_EQ(mem.read8(9), 0x48);
 	EXPECT_EQ(sp, 8);
 }
 
 TEST_F(Z80_COMMANDS, pop_reg)
 {
-	sp = 0xFFFF;
+	sp = 10;
 	z80_ld_value(&reg1, 0x48);
 	z80_ld_value(&reg2, 0x42);
-	z80_pop(&sp, &reg1, &reg2, memory);
-	EXPECT_EQ(memory->read8(10), 0x42);
-	EXPECT_EQ(memory->read8(11), 0x48);
+	z80_pop(&sp, &reg1, &reg2, &mem);
+	EXPECT_EQ(mem.read8(10), 0x48);
+	EXPECT_EQ(mem.read8(11), 0x42);
 	EXPECT_EQ(sp, 12);
 }
 
