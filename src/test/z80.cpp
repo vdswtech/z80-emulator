@@ -440,6 +440,28 @@ TEST_F(Z80_COMMANDS, dec16_upper)
 	EXPECT_EQ(reg3, 0x2AFF);
 }
 
+TEST_F(Z80_COMMANDS, push_reg)
+{
+	sp = 0xFFFF;
+	z80_ld_value(&reg1, 0x48);
+	z80_ld_value(&reg2, 0x42);
+	z80_push(&sp, &reg1, &reg2, memory);
+	EXPECT_EQ(memory->read8(8), 0x42);
+	EXPECT_EQ(memory->read8(9), 0x48);
+	EXPECT_EQ(sp, 8);
+}
+
+TEST_F(Z80_COMMANDS, pop_reg)
+{
+	sp = 0xFFFF;
+	z80_ld_value(&reg1, 0x48);
+	z80_ld_value(&reg2, 0x42);
+	z80_pop(&sp, &reg1, &reg2, memory);
+	EXPECT_EQ(memory->read8(10), 0x42);
+	EXPECT_EQ(memory->read8(11), 0x48);
+	EXPECT_EQ(sp, 12);
+}
+
 TEST_F(Z80_COMMANDS, rlca_no_carry_bit0)
 {
 	z80_ld_value(&reg1, 0x8);

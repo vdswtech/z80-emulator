@@ -326,6 +326,7 @@ void z80_nop()
 {
 	return;
 }
+
 void z80_or(byte* reg1, byte* reg2, FLAGS* flags)
 {
 	byte result = (*reg1) | (*reg2);
@@ -382,6 +383,22 @@ void z80_or(byte* reg, byte value, FLAGS* flags)
 		flags->set_parityoverflow();
 	}
 	(*reg) = result;
+}
+
+void z80_pop(word* sp, byte *reg1, byte*reg2, Memory *memory)
+{
+	memory->write8((*sp), (*reg1));
+	(*sp) += 1;
+	memory->write8((*sp), (*reg2));
+	(*sp) += 1;
+}
+
+void z80_push(word* sp, byte *reg1, byte* reg2, Memory* memory)
+{
+	(*sp) -= 1;
+	memory->write8((*sp), (*reg1));
+	(*sp) -= 1;
+	memory->write8((*sp), (*reg2));
 }
 
 void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags)

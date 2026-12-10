@@ -12,6 +12,8 @@ class Z80_COMMANDS : public testing::Test
 {
 	protected:
 		FLAGS flags;
+		Memory *memory;
+		word sp;
 		byte reg1, reg2;
 		word reg3, reg4;
 };

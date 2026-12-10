@@ -2,6 +2,7 @@
 #define __Z80_NAMESPACE_H__
 
 #include <cstdint>
+#include "memory.h"
 
 typedef uint8_t byte;
 typedef uint16_t word;
@@ -60,11 +61,13 @@ void z80_inc16(word* registers, FLAGS* flags);                       // Incremen
 void z80_ld(byte* to, byte* from);                                   // Load register from to register to
 void z80_ld_value(byte* reg, byte value);                            // Load value into register reg
 void z80_ld(word* register16, byte upper_memory, byte lower_memory); // Load 16bit register with upper and lower memory values
-void z80_ld_value(word* reg, word value);                       // Load 16 bit value into 16 bit register
-void z80_ld(word* reg1, word reg2);                             // Load 16 bit register into 16 bit register
+void z80_ld_value(word* reg, word value);                            // Load 16 bit value into 16 bit register
+void z80_ld(word* reg1, word reg2);                                  // Load 16 bit register into 16 bit register
 void z80_nop();                                                      // Do nothing.
 void z80_or(byte* reg1, byte* reg2, FLAGS* flags);                   // Register a becomes register a | register reg
 void z80_or(byte* reg, byte value, FLAGS* flags);                    // Register a becomes register a | byte value
+void z80_pop(word *sp, byte *reg1, byte*reg2, Memory *memory);       // Pop two registers to memory as specified by sp
+void z80_push(word *sp, byte *reg1, byte* reg2, Memory* memory);     // Push two registers to memory as specified by sp
 void z80_rlca(byte* reg, FLAGS* flags);                              // Rotate register 1 bit left. Bit 7 is copied to carry flag and bit 0.
 void z80_rla(byte* reg, FLAGS* flags);                               // Rotate register 1 bit left. Bit 7 is carried to the carry flag and the old carry flag is carried to bit 7
 void z80_rrca(byte* reg, FLAGS* flags);                              // Rotate register 1 bit right. Bit 0 is copied to the carry flag and bit 7
