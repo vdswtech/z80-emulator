@@ -651,3 +651,120 @@ TEST_F(Z80_COMMANDS, sub_reg_zero_flag)
 	EXPECT_EQ(reg1, 0x0);
 	EXPECT_TRUE(flags.zero);
 }
+
+/*
+ * TODO
+ * call
+ * ex
+ * exx
+ * jp
+ * ret
+ */
+
+TEST_F(Z80_COMMANDS, djnz_reg_zero)
+{
+	z80_ld_value(&reg1, 0x1);
+	pc = 15;
+	z80_djnz(&reg1, &pc, 15);
+	EXPECT_EQ(pc, 30);
+	EXPECT_EQ(reg1, 0x0);
+}
+
+TEST_F(Z80_COMMANDS, djnz_reg_not_zero)
+{
+	z80_ld_value(&reg1, 0x2A);
+	pc = 15;
+	z80_djnz(&reg1, &pc, 15);
+	EXPECT_EQ(pc, 15);
+	EXPECT_EQ(reg1, 0x29);
+}
+
+TEST_F(Z80_COMMANDS, reg1_and_reg2_same_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	z80_and(&reg1, reg2, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, reg1_and_reg2_diff_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x4F);
+	z80_and(&reg1, reg2, &flags);
+	EXPECT_EQ(reg1, 0xA);
+}
+
+TEST_F(Z80_COMMANDS, reg1_and_value_same_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_and(&reg1, 0x2A, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, reg1_and_value_diff_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_and(&reg1, 0x4F, &flags);
+	EXPECT_EQ(reg1, 0xA);
+}
+
+TEST_F(Z80_COMMANDS, reg1_or_reg2_same_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	z80_or(&reg1, reg2, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, reg1_or_reg2_diff_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x4F);
+	z80_or(&reg1, reg2, &flags);
+	EXPECT_EQ(reg1, 0x6F);
+}
+
+TEST_F(Z80_COMMANDS, reg1_or_value_same_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_or(&reg1, 0x2A, &flags);
+	EXPECT_EQ(reg1, 0x2A);
+}
+
+TEST_F(Z80_COMMANDS, reg1_or_value_diff_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_or(&reg1, 0x4F, &flags);
+	EXPECT_EQ(reg1, 0x6F);
+}
+
+TEST_F(Z80_COMMANDS, reg1_xor_reg2_same_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x2A);
+	z80_xor(&reg1, reg2, &flags);
+	EXPECT_EQ(reg1, 0x0);
+}
+
+TEST_F(Z80_COMMANDS, reg1_xor_reg2_diff_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_ld_value(&reg2, 0x4F);
+	z80_xor(&reg1, reg2, &flags);
+	EXPECT_EQ(reg1, 0x65);
+}
+
+TEST_F(Z80_COMMANDS, reg1_xor_value_same_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_xor(&reg1, 0x2A, &flags);
+	EXPECT_EQ(reg1, 0x0);
+}
+
+TEST_F(Z80_COMMANDS, reg1_xor_value_diff_value)
+{
+	z80_ld_value(&reg1, 0x2A);
+	z80_xor(&reg1, 0x4F, &flags);
+	EXPECT_EQ(reg1, 0x65);
+}
