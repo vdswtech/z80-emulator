@@ -167,11 +167,12 @@ void z80_and(byte* reg, byte value, FLAGS* flags)
 	(*reg) = result;
 }
 
-void z80_call(word* pc, word* sp, word *nn, Memory* memory)
+void z80_call(word* pc, word* sp, word nn, Memory* memory)
 {
 	memory->write8((*sp), (*pc) + 3);
-	(*pc) == (*nn);
+	(*pc) = nn;
 }
+void z80_call(word *pc, word *sp, condition_t cc, word nn, Memory *memory) {}
 
 void z80_ccf(FLAGS* flags)
 {
@@ -269,10 +270,11 @@ void z80_inc16(word* registers)
 	(*registers) += 1;
 }
 
-void z80_jp(word* pc, word nn)
-{
-	(*pc) = nn;
-}
+void z80_jp(word *pc, word nn) { (*pc) = nn; }
+
+void z80_jp(word *pc, word *reg) {}
+
+void z80_jp(word *pc, condition_t cc, word nn) {}
 
 void z80_jr(word* pc, int  jmp)
 {
@@ -393,6 +395,7 @@ void z80_ret(word* sp, word* pc, Memory* memory)
 {
 	memory->write8((*pc), memory->read8((*sp)));
 }
+void z80_ret(word *sp, word *pc, condition_t cc, Memory *memory) {}
 
 void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags)
 {
