@@ -1,6 +1,7 @@
 #include "assembler.h"
 #include <format>
 #include <gtest/gtest.h>
+#include <sstream>
 
 /**
  * Takes a bytes_t object and returns a string containing the hexadecimal representation of those bytes.
@@ -27,7 +28,7 @@ std::string bytes_to_string(bytes_t& bytes)
  * @param expected_bytes  What the assembler's output is supposed to be.
  * @return				  True if bytes == expected_bytes, and an error message if they aren't equal.
  */
-testing::AssertionResult ExpectInstructionAssemblesTo(std::string_view instruction, bytes_t& bytes, bytes_t& expected_bytes)
+testing::AssertionResult ExpectAssemblesTo(std::string_view data, bytes_t& bytes, bytes_t& expected_bytes)
 {
 	if (bytes == expected_bytes)
 	{
@@ -36,7 +37,7 @@ testing::AssertionResult ExpectInstructionAssemblesTo(std::string_view instructi
 	else
 	{
 		return testing::AssertionFailure()
-			<< instruction << " assembles to " << bytes_to_string(bytes)
+			<< data << " assembles to " << bytes_to_string(bytes)
 			<< ", expected " << bytes_to_string(expected_bytes);
 	}
 }
@@ -57,8 +58,21 @@ class AssemblerTest : public testing::Test
 		{
 			bytes_t bytes = assembler.encode_instruction(instruction);
 			EXPECT_TRUE(
-				ExpectInstructionAssemblesTo(
+				ExpectAssemblesTo(
 					instruction,
+					bytes,
+					expected_bytes
+				)
+			);
+		}
+
+		void ProgramAssembleTest(std::string program, bytes_t expected_bytes)
+		{
+			std::istringstream program_stream (program);
+			bytes_t bytes = assembler.encode_program(program_stream);
+			EXPECT_TRUE(
+				ExpectAssemblesTo(
+					program,
 					bytes,
 					expected_bytes
 				)
@@ -813,4 +827,48 @@ TEST_F(AssemblerTest, set_ixiy_indirect)
 	InstructionAssembleTest("set 5, (iy+1)", { 0xFD, 0xCB, 0xEE, 0x01 });
 	InstructionAssembleTest("set 6, (iy+1)", { 0xFD, 0xCB, 0xF6, 0x01 });
 	InstructionAssembleTest("set 7, (iy+1)", { 0xFD, 0xCB, 0xFE, 0x01 });
+}
+
+TEST_F(AssemblerTest, basic_program)
+{
+	ProgramAssembleTest(
+		"ld a, 1\n"
+		"ld b, 2\n",
+		{ 0x3E, 0x01,
+		  0x06, 0x02 }
+	);
+}
+
+TEST_F(AssemblerTest, comment_program)
+{
+	ProgramAssembleTest(
+		"; only comment line\n"
+		"ld a, 1 ; comment 1\n"
+		"ld b, 2 ; comment 2\n",
+		{ 0x3E, 0x01,
+		  0x06, 0x02 }
+	);
+}
+
+TEST_F(AssemblerTest, empty_line_program)
+{
+	ProgramAssembleTest(
+		"\n"
+		"ld a, 1\n"
+		"\n"
+		"ld b, 2\n"
+		"\n",
+		{ 0x3E, 0x01,
+		  0x06, 0x02 }
+	);
+}
+
+TEST_F(AssemblerTest, whitespace_program)
+{
+	ProgramAssembleTest(
+		"    ld a, 1     \n"
+		"\tld b, 2\t\n",
+		{ 0x3E, 0x01,
+		  0x06, 0x02 }
+	);
 }

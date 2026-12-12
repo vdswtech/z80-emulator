@@ -73,7 +73,7 @@ string_to_bytes_map_t LD_X_A_TO_BYTES =
 };
 
 // Map XX r instructions to their base opcode before bitwise-or with the 8-bit register id.
-string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND = 
+string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_1_REG8_OPERAND =
 {
 	{"sub", {0x90}},
 	{"and", {0xA0}},
@@ -446,7 +446,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
  * @param program  The input stream containing the program.
  * @return         The encoded bytes representing the program.
  */
-bytes_t Assembler::encode_program(std::istream program)
+bytes_t Assembler::encode_program(std::istream& program)
 {
 	bytes_t encoded_program {};
 	uint16_t current_address = 0;
@@ -477,11 +477,11 @@ bytes_t Assembler::encode_program(std::istream program)
 		// comment parsing
 		if (size_t semicolon_location = line.find(';'); semicolon_location != line.npos)
 		{
-			instruction_end = semicolon_location - 1;
+			instruction_end = semicolon_location;
 		}
 		else
 		{
-			instruction_end = line.npos;
+			instruction_end = line.length();
 		}
 
 		// move start/end depending on whitespace
@@ -489,7 +489,7 @@ bytes_t Assembler::encode_program(std::istream program)
 		{
 			instruction_start++;
 		}
-		while (instruction_end != 0 && isspace(line[instruction_end]))
+		while (instruction_end != 0 && isspace(line[instruction_end - 1]))
 		{
 			instruction_end--;
 		}
