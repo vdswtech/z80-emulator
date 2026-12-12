@@ -129,26 +129,46 @@ void z80_add_word(word* reg, word value, FLAGS* flags)
 
 void z80_and(byte* reg1, byte* reg2, FLAGS* flags)
 {
-	(*reg1) &= (*reg2);
-	if ((*reg1) == 0)
+	word result = (*reg1) &= (*reg2);
+	word sign_result = result & 0x80;
+	word sign_reg1 = (*reg1) & 0x80;
+	word sign_reg2 = (*reg2) & 0x80;
+	if (sign_result)
+		flags->set_sign();
+	if (result == 0)
 		flags->set_zero();
-	if ((*reg1) > 0xFF - (*reg2))
-	{
+	if ((result & 0b1111) < ((*reg1) & 0b1111))
+		flags->set_halfcarry();
+	if (result < (*reg2))
 		flags->set_carry();
+	if (sign_result != sign_reg1 && sign_result != sign_reg2)
 		flags->set_parityoverflow();
-	}
+	(*reg1) = result;
 }
 
 void z80_and(byte* reg, byte value, FLAGS* flags)
 {
-	(*reg) &= value;
-	if ((*reg) == 0)
+	word result = (*reg) &= value;
+	word sign_result = result & 0x80;
+	word sign_reg = (*reg) & 0x80;
+	word sign_value = value & 0x80;
+	if (sign_result)
+		flags->set_sign();
+	if (result == 0)
 		flags->set_zero();
-	if ((*reg) > 0xFF - value)
-	{
+	if ((result & 0b1111) < ((*reg) & 0b1111))
+		flags->set_halfcarry();
+	if (result < value)
 		flags->set_carry();
+	if (sign_result != sign_reg && sign_result != sign_value)
 		flags->set_parityoverflow();
-	}
+	(*reg) = result;
+}
+
+void z80_call(word* pc, word* sp, word *nn, Memory* memory)
+{
+	memory->write8((*sp), (*pc) + 3);
+	(*pc) == (*nn);
 }
 
 void z80_ccf(FLAGS* flags)
@@ -188,6 +208,13 @@ void z80_dec8(byte* reg, FLAGS* flags)
 void z80_dec16(word* registers)
 {
 	(*registers) -= 1;
+}
+
+void z80_djnz(byte* reg, word* pc, int jmp)
+{
+	(*reg) -= 1;
+	if ((*reg) == 0)
+		(*pc) += jmp;
 }
 
 void z80_ex(word* reg, word* reg_p)
@@ -243,18 +270,6 @@ void z80_inc16(word* registers)
 void z80_jp(word* pc, word* nn)
 {
 	(*pc) = (*nn);
-}
-
-void z80_jp(word* pc, word* nn, FLAGS* flags)
-{
-	if (! flags->sign)
-		(*pc) = (*nn);
-	else if (! flags->parityoverflow)
-		(*pc) = (*nn);
-	else if (! flags->carry)
-		(*pc) = (*nn);
-	else if (! flags->zero)
-		(*pc) = (*nn);
 }
 
 void z80_jr(word* pc, int  jmp)
@@ -342,7 +357,7 @@ void z80_or(byte* reg, byte value, FLAGS* flags)
 	(*reg) = result;
 }
 
-void z80_pop(word* sp, byte *reg1, byte*reg2, Memory *memory)
+void z80_pop(word* sp, byte *reg1, byte* reg2, Memory* memory)
 {
 	memory->write8((*sp), (*reg1));
 	(*sp) += 1;
@@ -356,6 +371,11 @@ void z80_push(word* sp, byte *reg1, byte* reg2, Memory* memory)
 	memory->write8((*sp), (*reg1));
 	(*sp) -= 1;
 	memory->write8((*sp), (*reg2));
+}
+
+void z80_ret(word* sp, word* pc, Memory* memory)
+{
+	memory->write8((*pc), memory->read8((*sp)));
 }
 
 void z80_sbc(byte* reg1, byte* reg2, FLAGS* flags)
@@ -405,6 +425,13 @@ void z80_rra(byte* reg, FLAGS* flags)
 	flags->carry = (*reg) & 1;
 	(*reg) >>= 1;
 	(*reg) |= carry;
+}
+
+void z80_rst(word* pc, word* new_pc, word* sp, Memory* memory)
+{
+	(*pc) += 1;
+	memory->write8((*sp), (*pc));
+	(*pc) = (*new_pc);
 }
 
 void z80_scf(FLAGS *flags)
@@ -473,7 +500,6 @@ void z80_xor(byte* reg1, byte* reg2, FLAGS* flags)
 
 void z80_xor(byte* reg, byte value, FLAGS* flags)
 {
-	(*reg) ^= value;
 	byte result = (*reg) ^ value;
 	byte sign_result = result & 0x80;
 	byte sign_reg = (*reg) & 0x80;
