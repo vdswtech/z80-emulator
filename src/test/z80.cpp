@@ -656,9 +656,6 @@ TEST_F(Z80_COMMANDS, sub_reg_zero_flag)
 /*
  * TODO
  * call
- * ex
- * exx
- * jp
  * ret
  */
 
@@ -691,6 +688,144 @@ TEST_F(Z80_COMMANDS, jp)
 	pc = 0;
 
 	z80_jp(&pc, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_reg)
+{
+	pc = 0;
+	reg3 = 0x1234;
+
+	z80_jp(&pc, &reg3);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_nz)
+{
+	pc = 0;
+	flags.zero = false;
+
+	z80_jp(&pc, condition_t::nz, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.zero = true;
+
+	z80_jp(&pc, condition_t::nz, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_z)
+{
+	pc = 0;
+	flags.zero = true;
+
+	z80_jp(&pc, condition_t::z, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.zero = false;
+
+	z80_jp(&pc, condition_t::z, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_nc)
+{
+	pc = 0;
+	flags.carry = false;
+
+	z80_jp(&pc, condition_t::nc, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.carry = true;
+
+	z80_jp(&pc, condition_t::nc, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_c)
+{
+	pc = 0;
+	flags.carry = true;
+
+	z80_jp(&pc, condition_t::c, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.carry = false;
+
+	z80_jp(&pc, condition_t::c, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_po)
+{
+	pc = 0;
+	flags.parityoverflow = false;
+
+	z80_jp(&pc, condition_t::po, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.parityoverflow = true;
+
+	z80_jp(&pc, condition_t::po, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_pe)
+{
+	pc = 0;
+	flags.parityoverflow = true;
+
+	z80_jp(&pc, condition_t::pe, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.parityoverflow = false;
+
+	z80_jp(&pc, condition_t::pe, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_p)
+{
+	pc = 0;
+	flags.sign = false;
+
+	z80_jp(&pc, condition_t::p, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.sign = true;
+
+	z80_jp(&pc, condition_t::p, 0x5678);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jp_n)
+{
+	pc = 0;
+	flags.sign = true;
+
+	z80_jp(&pc, condition_t::n, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+
+	flags.sign = false;
+
+	z80_jp(&pc, condition_t::n, 0x5678);
 
 	EXPECT_EQ(pc, 0x1234);
 }
