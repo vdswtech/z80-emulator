@@ -27,6 +27,14 @@ enum register_pos {
 	r_l_prime  // 15
 };
 
+enum class jr_condition : byte
+{
+	nz,
+	z,
+	nc,
+	c
+};
+
 struct FLAGS
 {
 	bool sign           = false;
@@ -64,7 +72,7 @@ void z80_inc8(byte* reg, FLAGS* flags);                                         
 void z80_inc16(word* registers);                                                // Increment a 16 bit register
 void z80_jp(word* pc, word nn);                                                 // Jump
 void z80_jr(word* pc, int  jmp);                                                // Add jmp to pc and jump to that location
-void z80_jr(word* pc, int  jmp, FLAGS* flags);                                  // Add jmp to pc and jump to that location, flags dependent
+void z80_jr(word* pc, jr_condition c, int  jmp, FLAGS* flags);                  // Add jmp to pc and jump to that location, flags dependent
 void z80_ld(byte* to, byte* from);                                              // Load register from to register to
 void z80_ld_value(byte* reg, byte value);                                       // Load value into register reg
 void z80_ld(word* register16, byte upper_memory, byte lower_memory);            // Load 16bit register with upper and lower memory values

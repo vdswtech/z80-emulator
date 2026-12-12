@@ -277,16 +277,28 @@ void z80_jr(word* pc, int  jmp)
 	(*pc) += (jmp + 2);
 }
 
-void z80_jr(word* pc, int  jmp, FLAGS* flags)
+void z80_jr(word* pc, jr_condition c, int jmp, FLAGS* flags)
 {
-	if (! flags->sign)
+	bool condition {};
+	switch (c)
+	{
+        case jr_condition::nz:
+			condition = (!flags->zero);
+			break;
+        case jr_condition::z:
+			condition = (flags->zero);
+			break;
+        case jr_condition::nc:
+			condition = (!flags->carry);
+			break;
+        case jr_condition::c:
+			condition = (flags->carry);
+			break;
+	}
+	if (condition)
+	{
 		(*pc) += (jmp + 2);
-	else if (! flags->parityoverflow)
-		(*pc) += (jmp + 2);
-	else if (! flags->carry)
-		(*pc) += (jmp + 2);
-	else if (! flags->zero)
-		(*pc) += (jmp + 2);
+	}
 }
 
 void z80_ld(byte* to, byte* from)
