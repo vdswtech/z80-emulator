@@ -1,4 +1,6 @@
 #include "z80_commands.h"
+#include <format>
+#include <stdexcept>
 
 void FLAGS::set_sign()
 {
@@ -277,23 +279,25 @@ void z80_jr(word* pc, int  jmp)
 	(*pc) += (jmp + 2);
 }
 
-void z80_jr(word* pc, jr_condition c, int jmp, FLAGS* flags)
+void z80_jr(word* pc, condition_t c, int jmp, FLAGS* flags)
 {
 	bool condition {};
 	switch (c)
 	{
-        case jr_condition::nz:
+        case condition_t::nz:
 			condition = (!flags->zero);
 			break;
-        case jr_condition::z:
+        case condition_t::z:
 			condition = (flags->zero);
 			break;
-        case jr_condition::nc:
+        case condition_t::nc:
 			condition = (!flags->carry);
 			break;
-        case jr_condition::c:
+        case condition_t::c:
 			condition = (flags->carry);
 			break;
+		default:
+			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(c)));
 	}
 	if (condition)
 	{

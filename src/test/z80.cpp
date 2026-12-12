@@ -713,13 +713,13 @@ TEST_F(Z80_COMMANDS, jr_nz)
 	pc = 0;
 	flags.zero = false;
 
-	z80_jr(&pc, jr_condition::nz, 10, &flags);
+	z80_jr(&pc, condition_t::nz, 10, &flags);
 
 	EXPECT_EQ(pc, 12);
 
 	flags.zero = true;
 
-	z80_jr(&pc, jr_condition::nz, 10, &flags);
+	z80_jr(&pc, condition_t::nz, 10, &flags);
 
 	EXPECT_EQ(pc, 12);
 }
@@ -729,13 +729,13 @@ TEST_F(Z80_COMMANDS, jr_z)
 	pc = 0;
 	flags.zero = false;
 
-	z80_jr(&pc, jr_condition::z, 10, &flags);
+	z80_jr(&pc, condition_t::z, 10, &flags);
 
 	EXPECT_EQ(pc, 0);
 
 	flags.zero = true;
 
-	z80_jr(&pc, jr_condition::z, 10, &flags);
+	z80_jr(&pc, condition_t::z, 10, &flags);
 
 	EXPECT_EQ(pc, 12);
 }
@@ -745,13 +745,13 @@ TEST_F(Z80_COMMANDS, jr_nc)
 	pc = 0;
 	flags.carry = false;
 
-	z80_jr(&pc, jr_condition::nc, 10, &flags);
+	z80_jr(&pc, condition_t::nc, 10, &flags);
 
 	EXPECT_EQ(pc, 12);
 
 	flags.carry = true;
 
-	z80_jr(&pc, jr_condition::nc, 10, &flags);
+	z80_jr(&pc, condition_t::nc, 10, &flags);
 
 	EXPECT_EQ(pc, 12);
 }
@@ -761,13 +761,13 @@ TEST_F(Z80_COMMANDS, jr_c)
 	pc = 0;
 	flags.carry = false;
 
-	z80_jr(&pc, jr_condition::c, 10, &flags);
+	z80_jr(&pc, condition_t::c, 10, &flags);
 
 	EXPECT_EQ(pc, 0);
 
 	flags.carry = true;
 
-	z80_jr(&pc, jr_condition::c, 10, &flags);
+	z80_jr(&pc, condition_t::c, 10, &flags);
 
 	EXPECT_EQ(pc, 12);
 }
