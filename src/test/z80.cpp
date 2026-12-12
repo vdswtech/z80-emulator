@@ -1,4 +1,5 @@
 #include "z80.h"
+#include <gtest/gtest.h>
 
 /*
  * Z80 FLAGS test
@@ -660,6 +661,116 @@ TEST_F(Z80_COMMANDS, sub_reg_zero_flag)
  * jp
  * ret
  */
+
+TEST_F(Z80_COMMANDS, ex)
+{
+	reg3 = 1, reg4 = 2;
+
+	z80_ex(&reg3, &reg4);
+
+	EXPECT_EQ(reg3, 2);
+	EXPECT_EQ(reg4, 1);
+}
+
+TEST_F(Z80_COMMANDS, exx)
+{
+	word bc = 1, bc_p = 2, de = 3, de_p = 4, hl = 5, hl_p = 6;
+
+	z80_exx(&bc, &bc_p, &de, &de_p, &hl, &hl_p);
+
+	EXPECT_EQ(bc, 2);
+	EXPECT_EQ(bc_p, 1);
+	EXPECT_EQ(de, 4);
+	EXPECT_EQ(de_p, 3);
+	EXPECT_EQ(hl, 6);
+	EXPECT_EQ(hl_p, 5);
+}
+
+TEST_F(Z80_COMMANDS, jp)
+{
+	pc = 0;
+
+	z80_jp(&pc, 0x1234);
+
+	EXPECT_EQ(pc, 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, jr)
+{
+	pc = 0;
+
+	z80_jr(&pc, 2);
+
+	EXPECT_EQ(pc, 4);
+
+	z80_jr(&pc, -6);
+
+	EXPECT_EQ(pc, 0);
+}
+
+TEST_F(Z80_COMMANDS, jr_nz)
+{
+	pc = 0;
+	flags.zero = false;
+
+	z80_jr(&pc, jr_condition::nz, 10, &flags);
+
+	EXPECT_EQ(pc, 12);
+
+	flags.zero = true;
+
+	z80_jr(&pc, jr_condition::nz, 10, &flags);
+
+	EXPECT_EQ(pc, 12);
+}
+
+TEST_F(Z80_COMMANDS, jr_z)
+{
+	pc = 0;
+	flags.zero = false;
+
+	z80_jr(&pc, jr_condition::z, 10, &flags);
+
+	EXPECT_EQ(pc, 0);
+
+	flags.zero = true;
+
+	z80_jr(&pc, jr_condition::z, 10, &flags);
+
+	EXPECT_EQ(pc, 12);
+}
+
+TEST_F(Z80_COMMANDS, jr_nc)
+{
+	pc = 0;
+	flags.carry = false;
+
+	z80_jr(&pc, jr_condition::nc, 10, &flags);
+
+	EXPECT_EQ(pc, 12);
+
+	flags.carry = true;
+
+	z80_jr(&pc, jr_condition::nc, 10, &flags);
+
+	EXPECT_EQ(pc, 12);
+}
+
+TEST_F(Z80_COMMANDS, jr_c)
+{
+	pc = 0;
+	flags.carry = false;
+
+	z80_jr(&pc, jr_condition::c, 10, &flags);
+
+	EXPECT_EQ(pc, 0);
+
+	flags.carry = true;
+
+	z80_jr(&pc, jr_condition::c, 10, &flags);
+
+	EXPECT_EQ(pc, 12);
+}
 
 TEST_F(Z80_COMMANDS, djnz_reg_zero)
 {
