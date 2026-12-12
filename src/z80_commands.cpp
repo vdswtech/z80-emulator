@@ -267,9 +267,9 @@ void z80_inc16(word* registers)
 	(*registers) += 1;
 }
 
-void z80_jp(word* pc, word* nn)
+void z80_jp(word* pc, word nn)
 {
-	(*pc) = (*nn);
+	(*pc) = nn;
 }
 
 void z80_jr(word* pc, int  jmp)

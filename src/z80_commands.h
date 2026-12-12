@@ -62,7 +62,7 @@ void z80_exx(word* BC, word* BC_p, word* DE, word* DE_p, word* HL, word* HL_p); 
 void z80_halt(bool* running);                                                   // Updates running flag so program will stop
 void z80_inc8(byte* reg, FLAGS* flags);                                         // Increment 8 bit register
 void z80_inc16(word* registers);                                                // Increment a 16 bit register
-void z80_jp(word* pc, word* nn);                                                // Jump
+void z80_jp(word* pc, word nn);                                                 // Jump
 void z80_jr(word* pc, int  jmp);                                                // Add jmp to pc and jump to that location
 void z80_jr(word* pc, int  jmp, FLAGS* flags);                                  // Add jmp to pc and jump to that location, flags dependent
 void z80_ld(byte* to, byte* from);                                              // Load register from to register to
