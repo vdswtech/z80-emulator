@@ -655,7 +655,6 @@ TEST_F(Z80_COMMANDS, sub_reg_zero_flag)
 
 /*
  * TODO
- * call
  * ret
  */
 
@@ -923,6 +922,186 @@ TEST_F(Z80_COMMANDS, djnz_reg_not_zero)
 	z80_djnz(&reg1, &pc, 15);
 	EXPECT_EQ(pc, 15);
 	EXPECT_EQ(reg1, 0x29);
+}
+
+TEST_F(Z80_COMMANDS, call)
+{
+	pc = 0x1234;
+	sp = 0x100;
+
+	z80_call(&pc, &sp, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+}
+
+TEST_F(Z80_COMMANDS, call_nz)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.zero = false;
+
+	z80_call(&pc, &sp, condition_t::nz, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.zero = true;
+
+	z80_call(&pc, &sp, condition_t::nz, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_z)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.zero = true;
+
+	z80_call(&pc, &sp, condition_t::z, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.zero = false;
+
+	z80_call(&pc, &sp, condition_t::z, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_nc)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.carry = false;
+
+	z80_call(&pc, &sp, condition_t::nc, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.carry = true;
+
+	z80_call(&pc, &sp, condition_t::nc, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_c)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.carry = true;
+
+	z80_call(&pc, &sp, condition_t::c, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.carry = false;
+
+	z80_call(&pc, &sp, condition_t::c, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_po)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.parityoverflow = false;
+
+	z80_call(&pc, &sp, condition_t::po, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.parityoverflow = true;
+
+	z80_call(&pc, &sp, condition_t::po, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_pe)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.parityoverflow = true;
+
+	z80_call(&pc, &sp, condition_t::pe, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.parityoverflow = false;
+
+	z80_call(&pc, &sp, condition_t::pe, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_p)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.sign = false;
+
+	z80_call(&pc, &sp, condition_t::p, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.sign = true;
+
+	z80_call(&pc, &sp, condition_t::p, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
+}
+
+TEST_F(Z80_COMMANDS, call_n)
+{
+	pc = 0x1234;
+	sp = 0x100;
+	flags.sign = true;
+
+	z80_call(&pc, &sp, condition_t::n, 0x1234, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x100), 0x1234);
+
+	flags.sign = false;
+
+	z80_call(&pc, &sp, condition_t::n, 0x5678, &mem);
+
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0x102);
+	EXPECT_EQ(mem.read16(0x102), 0x0000);
 }
 
 TEST_F(Z80_COMMANDS, reg1_and_reg2_same_value)
