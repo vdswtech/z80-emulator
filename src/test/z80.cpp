@@ -653,11 +653,6 @@ TEST_F(Z80_COMMANDS, sub_reg_zero_flag)
 	EXPECT_TRUE(flags.zero);
 }
 
-/*
- * TODO
- * ret
- */
-
 TEST_F(Z80_COMMANDS, ex)
 {
 	reg3 = 1, reg4 = 2;
