@@ -500,6 +500,10 @@ bytes_t Assembler::encode_program(std::istream& program)
 			// TODO: handle unknown label handling for instruction encoding
 			// - labels are used for "nn", "(nn)", "d" operands
 			// - found in jr, djnz, jp, call, ld instructions
+			//   - jr, djnz, take "d" or label
+			//   - jp, call take "nn" or label
+			//   - ld takes "nn", "(nn)", or label for either operand (technically ld nn, xx is invalid)
+			// everything else can be handled normally
 		}
 	}
 
