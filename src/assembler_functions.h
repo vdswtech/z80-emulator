@@ -13,9 +13,11 @@ void assert_operands_is_length(operands_t& operands, size_t length);
 void assert_operands_is_between_length(operands_t& operands, size_t low, size_t high);
 
 int encode_number(std::string_view number_string);
+byte offset_to_byte(int offset);
 byte encode_number_offset8(std::string_view offset_number8);
 byte encode_number8(std::string_view number8);
 std::pair<byte, byte> encode_number16(std::string_view number16);
+byte get_jump_offset_byte(uint16_t start_address, uint16_t end_address);
 void push_back_number8(bytes_t& bytes, std::string_view number8);
 void push_back_number16(bytes_t& bytes, std::string_view number16);
 void push_back_indirect16(bytes_t& bytes, std::string_view number_string16);

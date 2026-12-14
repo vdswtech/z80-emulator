@@ -215,6 +215,22 @@ int encode_number(std::string_view number_string)
 }
 
 /**
+ * Take a 8-bit signed number and convert it into the byte representation for an 8-bit number.
+ * **NO BOUNDS CHECKING IS DONE ON OFFSET, DO IT BEFORE YOU CALL THIS**
+ *
+ * @param offset  The 8-bit signed number to turn into a byte. Passed as a 32-bit int because of std::stoi.
+ * @return        The byte representation of that 8-bit signed number.
+ */
+byte offset_to_byte(int offset)
+{
+		union {
+			int i;
+			unsigned u;
+		} x = { offset };
+		return static_cast<byte>(x.u); // byte == uint8_t
+}
+
+/**
  * Encode a string representing a number into a signed 8-bit number. Support binary, octal, hexadecimal, or decimal.
  * 1010000b = %1010000 = 120o = o120 = 80 = 50h = $50
  *
@@ -232,11 +248,7 @@ byte encode_number_offset8(std::string_view offset_number8)
 	}
 	else
 	{
-		union {
-			int i;
-			unsigned u;
-		} x = { encoded_number };
-		return static_cast<byte>(x.u); // byte == uint8_t
+		return offset_to_byte(encoded_number);
 	}
 }
 
@@ -337,6 +349,29 @@ void push_back_offset8(bytes_t& bytes, std::string_view index_reg_string)
 		//    ^
 		//    start of offset
 		bytes.push_back(encode_number_offset8(index_reg_string.substr(3)));
+	}
+}
+
+/**
+ * Given the jump start address and end address, calculate the relative jump byte "d" for the jr/djnz instructions.
+ * {0x0000, 0x0010} -> 0x08 (the jr/djnz instructions add 2 to the jump byte before executing)
+ *
+ * @param start_address  The 16-bit start address of the jump.
+ * @param end_address    The 16-bit end address of the jump.
+ * @return               The appropriate byte to insert for encoding the jr/djnz instruction.
+ */
+byte get_jump_offset_byte(uint16_t start_address, uint16_t end_address)
+{
+	int difference = end_address - start_address;
+	if (difference < INT8_MIN + 2 || difference > INT8_MAX + 2)
+	{
+		throw std::out_of_range(
+			std::format("jump distance {} is outside the bounds of -126 to 129", difference)
+		);
+	}
+	else
+	{
+		return offset_to_byte(difference - 2);
 	}
 }
 
