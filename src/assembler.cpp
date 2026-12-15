@@ -534,7 +534,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 				{
 					case 1:
 					{
-						// jr d
+						// jr d 0x18 dddddddd
 						std::string label { operands[0] };
 						encoded_instruction = { 0x18, 0x00 };
 						label_gaps_to_fill.push_back({
@@ -546,7 +546,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 					}
 					case 2:
 					{
-						// jr c, d
+						// jr c, d 001cc000 dddddddd
 						std::string label { operands[1] };
 						byte condition_id = condition_to_id(operands[0]);
 						if (condition_id > 3)
@@ -566,6 +566,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 			}
 			else if (mnemonic == "djnz")
 			{
+				// djnz d 0x10 dddddddd
 				assert_operands_is_length(operands, 1);
 				std::string label { operands[0] };
 				encoded_instruction = { 0x10, 0x00 };
