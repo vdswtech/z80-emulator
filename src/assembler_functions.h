@@ -4,9 +4,10 @@
 #include <cassert>
 #include <string_view>
 
-byte map_reg_to_id(string_to_id_map_t reg_to_id, std::string_view reg);
+byte map_string_to_id(string_to_id_map_t string_to_id, std::string_view string);
 byte reg8_to_id(std::string_view reg8);
 byte reg16_to_id(std::string_view reg16);
+byte condition_to_id(std::string_view condition);
 
 std::pair<mnemonic_t, operands_t> split_instruction(std::string_view instruction);
 void assert_operands_is_length(operands_t& operands, size_t length);

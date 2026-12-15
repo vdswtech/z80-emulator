@@ -12,7 +12,7 @@
  * @param reg        The name of the register.
  * @return           The ID corresponding to the register name.
  */
-byte map_reg_to_id(string_to_id_map_t reg_to_id, std::string_view reg)
+byte map_string_to_id(string_to_id_map_t reg_to_id, std::string_view reg)
 {
 	auto reg_id_iterator = reg_to_id.find(reg);
 	if (reg_id_iterator != reg_to_id.end())
@@ -46,7 +46,7 @@ string_to_id_map_t REG8_TO_ID =
  */
 byte reg8_to_id(std::string_view reg8)
 {
-	return map_reg_to_id(REG8_TO_ID, reg8);
+	return map_string_to_id(REG8_TO_ID, reg8);
 }
 
 // 16-bit register to id used for opcode, group SS (used for almost everything)
@@ -65,7 +65,30 @@ string_to_id_map_t REG16_TO_ID = {
  */
 byte reg16_to_id(std::string_view reg16)
 {
-	return map_reg_to_id(REG16_TO_ID, reg16);
+	return map_string_to_id(REG16_TO_ID, reg16);
+}
+
+//
+string_to_id_map_t CONDITION_TO_ID = {
+	{"nz", 0},
+	{"z", 1},
+	{"nc", 2},
+	{"c", 3},
+	{"po", 4},
+	{"pe", 5},
+	{"p", 6},
+	{"m", 7},
+};
+
+/**
+ * Take the condition and map it to its corresponding ID for opcodes.
+ *
+ * @param condition  The condition.
+ * @return           The ID corresponding to the condition.
+ */
+byte condition_to_id(std::string_view condition)
+{
+	return map_string_to_id(CONDITION_TO_ID, condition);
 }
 
 /**
