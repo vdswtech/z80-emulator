@@ -3,5 +3,6 @@
 
 #include <gtest/gtest.h>
 #include "../assembler.h"
+#include "../assembler_functions.h"
 
 #endif

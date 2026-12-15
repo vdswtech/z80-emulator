@@ -110,17 +110,16 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
  * @param instruction  A string containing any single instruction.
  * @return             A list of bytes representing that instruction.
  */
-bytes_t Assembler::encode_instruction(std::string_view instruction)
+bytes_t Assembler::encode_instruction(mnemonic_t mnemonic, operands_t operands)
 {
 	bytes_t bytes = {};
-	auto [mnemonic, operands] = split_instruction(instruction);
 	size_t num_operands = operands.size();
 	if (num_operands == 0)
 	{
 		bytes = encode_from_lookup(MNEMONIC_TO_BYTES_0_OPERANDS, mnemonic);
 		if (bytes.empty())
 		{
-			throw std::invalid_argument(std::format("Unknown 0-operand instruction {}", instruction));
+			throw std::invalid_argument(std::format("Unknown 0-operand instruction {}", mnemonic));
 		}
 		else
 		{
@@ -435,7 +434,7 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 			throw std::invalid_argument(std::format("unknown operand {} to dec", operand));
 		}
 	}
-	throw std::invalid_argument(std::format("unknown instruction {}", instruction));
+	throw std::invalid_argument(std::format("unknown instruction {} {}", mnemonic, operands));
 }
 
 /**
@@ -508,7 +507,8 @@ bytes_t Assembler::encode_program(std::istream& program)
 	// temp code to write bytes for all instructions, more complicated two-pass code comes later
 	for (auto instruction : instructions)
 	{
-		encoded_program.append_range(encode_instruction(instruction));
+		auto [mnemonic, operands] = split_instruction(instruction);
+		encoded_program.append_range(encode_instruction(mnemonic, operands));
 	}
 	return encoded_program;
 }
