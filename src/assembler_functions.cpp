@@ -491,6 +491,19 @@ bytes_t encode_1_reg8_operand_instruction(bytes_t& opcode_bytes, std::string_vie
 	}
 }
 
+byte encode_condition_operand_instruction(byte opcode, std::string_view condition)
+{
+	if (byte condition_id = condition_to_id(condition); condition_id != 0xFF)
+	{
+		opcode |= (condition_id << 3);
+		return opcode;
+	}
+	else
+	{
+		throw std::invalid_argument(std::format("Invalid condition {} for condition instruction", condition));
+	}
+}
+
 bytes_t encode_bit_manip_instruction(bytes_t& opcode_bytes, std::string_view operand1, std::string_view operand2)
 {
 	byte bit_number = encode_number8(operand1);

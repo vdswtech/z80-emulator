@@ -30,6 +30,7 @@ void push_back_index_reg_byte_indirect(bytes_t& bytes, std::string_view index_re
 
 bytes_t encode_from_lookup(string_to_bytes_map_t lookup_table, std::string_view key);
 bytes_t encode_1_reg8_operand_instruction(bytes_t& opcode_bytes, std::string_view operand);
+byte encode_condition_operand_instruction(byte opcode, std::string_view condition);
 bytes_t encode_bit_manip_instruction(bytes_t& opcode_bytes, std::string_view operand1, std::string_view operand2);
 
 #endif
