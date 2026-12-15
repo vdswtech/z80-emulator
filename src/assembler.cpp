@@ -113,9 +113,7 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
 bytes_t Assembler::encode_instruction(std::string_view instruction)
 {
 	bytes_t bytes = {};
-	int end_of_mnemonic = instruction.find(' ');
-	std::string_view mnemonic = instruction.substr(0, end_of_mnemonic);
-	operands_t operands = get_operands(instruction, end_of_mnemonic);
+	auto [mnemonic, operands] = split_instruction(instruction);
 	size_t num_operands = operands.size();
 	if (num_operands == 0)
 	{

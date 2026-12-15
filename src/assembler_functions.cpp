@@ -69,51 +69,49 @@ byte reg16_to_id(std::string_view reg16)
 }
 
 /**
- * Take an instruction and return a list of the instruction's operands.
- * ld ix, 5000h => {"ix", "5000h"}
- * inc a => {"a"}
- * ret => {}
+ * Take an instruction and return the mnemonic + list of the instruction's operands.
+ * ld ix, 5000h => {"ld", {"ix", "5000h"}}
+ * inc a => {"inc", {"a"}}
+ * ret => {"ret", {}}
  *
  * @param instruction      The string representing the full instruction with operands.
- * @param end_of_mnemonic  The index of the start of the first operand, or the end of the string if there are no operands.
- * @return                 A vector of strings representing the operands of the instruction.
+ * @return                 A pair of the mnemonic and the operands to the instruction.
  */
-operands_t get_operands(std::string_view instruction, size_t end_of_mnemonic)
-{
-	if (end_of_mnemonic == instruction.npos)
+std::pair<mnemonic_t, operands_t> split_instruction(std::string_view instruction) {
+	size_t end_of_mnemonic = instruction.find(' ');
+	mnemonic_t mnemonic = instruction.substr(0, end_of_mnemonic);
+	operands_t operands {};
+	if (end_of_mnemonic != instruction.npos)
 	{
-		return {};
-	}
+		size_t comma_location = instruction.find(", ", end_of_mnemonic);
 
-	size_t comma_location = instruction.find(", ", end_of_mnemonic);
-
-	if (comma_location == instruction.npos)
-	{
-		/*
-		 * inc a
-		 *    ^
-		 *    e
-		 *    o
-		 *    m
-		 */
-		return { instruction.substr(end_of_mnemonic + 1) };
+		if (comma_location == instruction.npos)
+		{
+			/*
+			 * inc a
+			 *    ^
+			 *    e
+			 *    o
+			 *    m
+			 */
+			operands.push_back(instruction.substr(end_of_mnemonic + 1));
+		}
+		else
+		{
+			/*
+			 * ld a, b
+			 *   ^ ^
+			 *   e c
+			 *   o l
+			 *   m
+			 */
+			assert(comma_location != instruction.npos);
+			size_t first_operand_length = comma_location - end_of_mnemonic - 1;
+			operands.push_back(instruction.substr(end_of_mnemonic + 1, first_operand_length));
+			operands.push_back(instruction.substr(comma_location + 2));
+		}
 	}
-	else
-	{
-		/*
-		 * ld a, b
-		 *   ^ ^
-		 *   e c
-		 *   o l
-		 *   m
-		 */
-		assert(comma_location != instruction.npos);
-		size_t first_operand_length = comma_location - end_of_mnemonic - 1;
-		return {
-			instruction.substr(end_of_mnemonic + 1, first_operand_length),
-			instruction.substr(comma_location + 2)
-		};
-	}
+	return { mnemonic, operands };
 }
 
 /**

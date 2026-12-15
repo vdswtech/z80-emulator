@@ -8,7 +8,7 @@ byte map_reg_to_id(string_to_id_map_t reg_to_id, std::string_view reg);
 byte reg8_to_id(std::string_view reg8);
 byte reg16_to_id(std::string_view reg16);
 
-operands_t get_operands(std::string_view instruction, size_t end_of_mnemonic);
+std::pair<mnemonic_t, operands_t> split_instruction(std::string_view instruction);
 void assert_operands_is_length(operands_t& operands, size_t length);
 void assert_operands_is_between_length(operands_t& operands, size_t low, size_t high);
 
