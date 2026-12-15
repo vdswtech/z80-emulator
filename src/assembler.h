@@ -22,9 +22,8 @@ class Assembler
 		Memory* memory;
 	public:
 		Assembler(Memory *memory);
-		// TODO: encode_instruction should just take instruction or be internal,
-		// have differently named function break it apart and take the mnemonic + operands
-		bytes_t encode_instruction(mnemonic_t mnemonic, operands_t operands);
+		bytes_t encode_no_label(mnemonic_t mnemonic, operands_t operands);
+		bytes_t encode_instruction_no_label(std::string_view instruction);
 		bytes_t encode_program(std::istream& program);
 		void write_all(bytes_t bytes);
 };

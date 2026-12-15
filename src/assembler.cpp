@@ -110,7 +110,7 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
  * @param instruction  A string containing any single instruction.
  * @return             A list of bytes representing that instruction.
  */
-bytes_t Assembler::encode_instruction(mnemonic_t mnemonic, operands_t operands)
+bytes_t Assembler::encode_no_label(mnemonic_t mnemonic, operands_t operands)
 {
 	bytes_t bytes = {};
 	size_t num_operands = operands.size();
@@ -437,6 +437,12 @@ bytes_t Assembler::encode_instruction(mnemonic_t mnemonic, operands_t operands)
 	throw std::invalid_argument(std::format("unknown instruction {} {}", mnemonic, operands));
 }
 
+bytes_t Assembler::encode_instruction_no_label(std::string_view instruction)
+{
+	auto [mnemonic, operands] = split_instruction(instruction);
+	return encode_no_label(mnemonic, operands);
+}
+
 /**
  * Take an entire program and encode it into bytes. Supports labels, comments, db, dw, ds, equ, org.
  *
@@ -508,7 +514,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 	for (auto instruction : instructions)
 	{
 		auto [mnemonic, operands] = split_instruction(instruction);
-		encoded_program.append_range(encode_instruction(mnemonic, operands));
+		encoded_program.append_range(encode_no_label(mnemonic, operands));
 	}
 	return encoded_program;
 }
