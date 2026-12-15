@@ -872,3 +872,31 @@ TEST_F(AssemblerTest, whitespace_program)
 		  0x06, 0x02 }
 	);
 }
+
+TEST_F(AssemblerTest, label_program)
+{
+	ProgramAssembleTest(
+		"label1:\n"
+		"label2: ld a, 1\n"
+		"label3: ld b, 2\n",
+		{ 0x3E, 0x01,
+		  0x06, 0x02 }
+	);
+}
+
+TEST_F(AssemblerTest, djnz_program)
+{
+	ProgramAssembleTest(
+		"ld a, 4\n"
+		"ld b, 5\n"
+		"loop:\n"
+		"add a, b\n"
+		"dec b\n"
+		"djnz loop\n",
+		{ 0x3E, 0x04,
+		  0x06, 0x05,
+		  0x80,
+		  0x05,
+		  0x10, 0xFC }
+	);
+}
