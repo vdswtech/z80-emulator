@@ -36,7 +36,7 @@ enum class condition_t : byte
 	po, // parity odd ; not parity/overflow
 	pe, // parity even ; parity/overflow
 	p,  // sign positive ; not sign 
-	n   // sign negative ; sign
+	m   // sign negative ; sign
 };
 
 struct FLAGS
