@@ -900,3 +900,31 @@ TEST_F(AssemblerTest, djnz_program)
 		  0x10, 0xFC }
 	);
 }
+
+TEST_F(AssemblerTest, jr_d_program)
+{
+	ProgramAssembleTest(
+		"jr next\n"
+		"ld a, 4\n"
+		"ld b, 5\n"
+		"next:\n",
+		{ 0x18, 0x04,
+		  0x3E, 0x04,
+		  0x06, 0x05 }
+	);
+}
+
+TEST_F(AssemblerTest, jr_c_d_program)
+{
+	ProgramAssembleTest(
+		"jr nz, next\n"
+		"jr z, next\n"
+		"jr nc, next\n"
+		"jr c, next\n"
+		"next:\n",
+		{ 0x20, 0x06,
+		  0x28, 0x04,
+		  0x30, 0x02,
+		  0x38, 0x00 }
+	);
+}
