@@ -578,12 +578,66 @@ bytes_t Assembler::encode_program(std::istream& program)
 			else if (mnemonic == "jp")
 			{
 				assert_operands_is_between_length(operands, 1, 2);
-				//
+				switch (operands.size())
+				{
+					case 1:
+					{
+						// jp nn 0xC3 nnnnnnnn nnnnnnnn
+						std::string label { operands[0] };
+						encoded_instruction = { 0xC3, 0x00, 0x00 };
+						label_gaps_to_fill.push_back({
+							static_cast<uint16_t>(current_address + 1),
+							label_gap_size::word,
+							label,
+						});
+						break;
+					}
+					case 2:
+					{
+						// jp cc, nn 11rrr010 nnnnnnnn nnnnnnnn
+						std::string label { operands[1] };
+						byte instruction_byte = encode_condition_operand_instruction(0b11000010, operands[0]);
+						encoded_instruction = { instruction_byte, 0x00, 0x00 };
+						label_gaps_to_fill.push_back({
+							static_cast<uint16_t>(current_address + 1),
+							label_gap_size::word,
+							label,
+						});
+						break;
+					}
+				}
 			}
 			else if (mnemonic == "call")
 			{
 				assert_operands_is_between_length(operands, 1, 2);
-				//
+				switch (operands.size())
+				{
+					case 1:
+					{
+						// call nn 0xCD nnnnnnnn nnnnnnnn
+						std::string label { operands[0] };
+						encoded_instruction = { 0xCD, 0x00, 0x00 };
+						label_gaps_to_fill.push_back({
+							static_cast<uint16_t>(current_address + 1),
+							label_gap_size::word,
+							label,
+						});
+						break;
+					}
+					case 2:
+					{
+						// call cc, nn 11rrr100 nnnnnnnn nnnnnnnn
+						std::string label { operands[1] };
+						byte instruction_byte = encode_condition_operand_instruction(0b11000100, operands[0]);
+						encoded_instruction = { instruction_byte, 0x00, 0x00 };
+						label_gaps_to_fill.push_back({
+							static_cast<uint16_t>(current_address + 1),
+							label_gap_size::word,
+							label,
+						});
+						break;
+					}
+				}
 			}
 			// else if (mnemonic == "ld")
 			// {
