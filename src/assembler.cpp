@@ -529,7 +529,40 @@ bytes_t Assembler::encode_program(std::istream& program)
 			bytes_t encoded_instruction {};
 			if (mnemonic == "jr")
 			{
-				//
+				assert_operands_is_between_length(operands, 1, 2);
+				switch (operands.size())
+				{
+					case 1:
+					{
+						// jr d
+						std::string label { operands[0] };
+						encoded_instruction = { 0x18, 0x00 };
+						label_gaps_to_fill.push_back({
+							static_cast<uint16_t>(current_address + 1),
+							label_gap_size::byte,
+							label,
+						});
+						break;
+					}
+					case 2:
+					{
+						// jr c, d
+						std::string label { operands[1] };
+						byte condition_id = condition_to_id(operands[0]);
+						if (condition_id > 3)
+						{
+							throw std::invalid_argument(std::format("jr c, d cannot take condition {}", operands[0]));
+						}
+						byte instruction_byte = 0x20 | (condition_id << 3);
+						encoded_instruction = { instruction_byte, 0x00 };
+						label_gaps_to_fill.push_back({
+							static_cast<uint16_t>(current_address + 1),
+							label_gap_size::byte,
+							label,
+						});
+						break;
+					}
+				}
 			}
 			else if (mnemonic == "djnz")
 			{
@@ -544,10 +577,12 @@ bytes_t Assembler::encode_program(std::istream& program)
 			}
 			else if (mnemonic == "jp")
 			{
+				assert_operands_is_between_length(operands, 1, 2);
 				//
 			}
 			else if (mnemonic == "call")
 			{
+				assert_operands_is_between_length(operands, 1, 2);
 				//
 			}
 			// else if (mnemonic == "ld")
