@@ -6,6 +6,20 @@
 #include <string>
 #include <unordered_map>
 
+enum class label_gap_size
+{
+	byte,
+	word,
+};
+
+// typedef std::tuple<uint16_t, label_gap_size, std::string_view> label_gap_t;
+struct label_gap
+{
+	uint16_t address;
+	label_gap_size size;
+	std::string label;
+};
+
 Assembler::Assembler(Memory *memory)
 {
 	mem_ptr = 0;
@@ -454,6 +468,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 	bytes_t encoded_program {};
 	uint16_t current_address = 0;
 	std::unordered_map<std::string, uint16_t> label_to_address_map {};
+	std::vector<label_gap> label_gaps_to_fill {};
 	std::vector<std::string> instructions {};
 	for (std::string line; std::getline(program, line); )
 	{
@@ -469,7 +484,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 		if (size_t colon_location = line.find(':'); colon_location != line.npos)
 		{
 			std::string label_name = line.substr(0, colon_location);
-			label_to_address_map[label_name] = 0;
+			label_to_address_map[label_name] = current_address;
 			instruction_start = colon_location + 1;
 		}
 		else
@@ -496,9 +511,10 @@ bytes_t Assembler::encode_program(std::istream& program)
 		{
 			instruction_end--;
 		}
+
+		// if there's an instruction, encode that instruction
 		if (instruction_start < instruction_end)
 		{
-			instructions.push_back(line.substr(instruction_start, instruction_end));
 			// TODO: increment current_address based on length of instruction
 			// TODO: handle unknown label handling for instruction encoding
 			// - labels are used for "nn", "(nn)", "d" operands
@@ -507,14 +523,68 @@ bytes_t Assembler::encode_program(std::istream& program)
 			//   - jp, call take "nn" or label
 			//   - ld takes "nn", "(nn)", or label for either operand (technically ld nn, xx is invalid)
 			// everything else can be handled normally
+
+			std::string_view instruction { line.substr(instruction_start, instruction_end - instruction_start) };
+			auto [mnemonic, operands] = split_instruction(instruction);
+			bytes_t encoded_instruction {};
+			if (mnemonic == "jr")
+			{
+				//
+			}
+			else if (mnemonic == "djnz")
+			{
+				assert_operands_is_length(operands, 1);
+				std::string label { operands[0] };
+				encoded_instruction = { 0x10, 0x00 };
+				label_gaps_to_fill.push_back({
+					static_cast<uint16_t>(current_address + 1),
+					label_gap_size::byte,
+					label,
+				});
+			}
+			else if (mnemonic == "jp")
+			{
+				//
+			}
+			else if (mnemonic == "call")
+			{
+				//
+			}
+			// else if (mnemonic == "ld")
+			// {
+			// 	//
+			// }
+			else
+			{
+				encoded_instruction = encode_no_label(mnemonic, operands);
+			}
+			current_address += encoded_instruction.size();
+			encoded_program.append_range(encoded_instruction);
 		}
 	}
 
-	// temp code to write bytes for all instructions, more complicated two-pass code comes later
-	for (auto instruction : instructions)
+	// fill in gaps left by instructions that take labels
+	for (label_gap gap : label_gaps_to_fill)
 	{
-		auto [mnemonic, operands] = split_instruction(instruction);
-		encoded_program.append_range(encode_no_label(mnemonic, operands));
+		switch (gap.size)
+		{
+			case label_gap_size::byte:
+			{
+				uint16_t start_address = gap.address - 1; // jr/djnz instructions are 1 byte + jump offset
+				uint16_t end_address = label_to_address_map.at(gap.label);
+				encoded_program[gap.address] = get_jump_offset_byte(start_address, end_address);
+				break;
+			}
+			case label_gap_size::word:
+			{
+				uint16_t address = label_to_address_map.at(gap.label);
+				byte address_hi = address >> 8;
+				byte address_lo = address & 0xFF;
+				encoded_program[gap.address] = address_lo;
+				encoded_program[gap.address + 1] = address_hi;
+				break;
+			}
+		}
 	}
 	return encoded_program;
 }
