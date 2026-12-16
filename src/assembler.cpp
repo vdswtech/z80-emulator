@@ -548,11 +548,12 @@ bytes_t Assembler::encode_program(std::istream& program)
 					{
 						// jr c, d 001cc000 dddddddd
 						std::string label { operands[1] };
-						byte instruction_byte = encode_condition_operand_instruction(0x20, operands[0]);
-						if (instruction_byte > 0x38)
+						byte instruction_byte = encode_condition_operand_instruction(0x00, operands[0]);
+						if (instruction_byte > 0x18)
 						{
 							throw std::invalid_argument(std::format("jr c, d cannot take condition {}", operands[0]));
 						}
+						instruction_byte |= 0x20;
 						encoded_instruction = { instruction_byte, 0x00 };
 						label_gaps_to_fill.push_back({
 							static_cast<uint16_t>(current_address + 1),
