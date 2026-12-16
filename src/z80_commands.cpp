@@ -172,7 +172,30 @@ void z80_call(word* pc, word* sp, word nn, Memory* memory)
 	memory->write8((*sp), (*pc) + 3);
 	(*pc) = nn;
 }
-void z80_call(word *pc, word *sp, condition_t cc, word nn, Memory *memory) {}
+
+void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS* flags)
+{
+	bool condition {};
+	switch (cc)
+	{
+        case condition_t::nz:
+			condition = (!flags->zero);
+			break;
+        case condition_t::z:
+			condition = (flags->zero);
+			break;
+        case condition_t::nc:
+			condition = (!flags->carry);
+			break;
+        case condition_t::c:
+			condition = (flags->carry);
+			break;
+		default:
+			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(cc)));
+	}
+	if (condition)
+		(*pc) += (nn + 2);
+}
 
 void z80_ccf(FLAGS* flags)
 {
@@ -270,11 +293,19 @@ void z80_inc16(word* registers)
 	(*registers) += 1;
 }
 
-void z80_jp(word *pc, word nn) { (*pc) = nn; }
+void z80_jp(word *pc, word nn)
+{
+	(*pc) = nn;
+}
 
-void z80_jp(word *pc, word *reg) {}
+void z80_jp(word *pc, word *reg)
+{
+	(*pc) = (*reg);
+}
 
-void z80_jp(word *pc, condition_t cc, word nn) {}
+void z80_jp(word *pc, condition_t cc, word nn)
+{
+}
 
 void z80_jr(word* pc, int  jmp)
 {
@@ -302,9 +333,7 @@ void z80_jr(word* pc, condition_t c, int jmp, FLAGS* flags)
 			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(c)));
 	}
 	if (condition)
-	{
 		(*pc) += (jmp + 2);
-	}
 }
 
 void z80_ld(byte* to, byte* from)
