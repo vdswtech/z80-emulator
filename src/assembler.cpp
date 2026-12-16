@@ -640,10 +640,31 @@ bytes_t Assembler::encode_program(std::istream& program)
 					}
 				}
 			}
-			// else if (mnemonic == "ld")
-			// {
-			// 	//
-			// }
+			else if (mnemonic == "ld")
+			{
+				// current stages of parsing ld
+				// - (ix+d)
+				// - hl
+				// - a
+				// - ii
+				// - reg8
+				// - reg16
+				//
+				// special cases
+				// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
+				// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
+				// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
+				//
+				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
+				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
+				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
+				//
+				// ld hl, (nn) 0x2A nnnnnnnn nnnnnnnn
+				// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
+				// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
+				// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
+				encoded_instruction = encode_no_label(mnemonic, operands);
+			}
 			else
 			{
 				encoded_instruction = encode_no_label(mnemonic, operands);
