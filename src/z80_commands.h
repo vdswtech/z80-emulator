@@ -64,7 +64,7 @@ void z80_add_word(word* reg, word value, FLAGS* flags);                         
 void z80_and(byte* reg1, byte* reg2, FLAGS* flags);                             // Set register a to register a and reg
 void z80_and(byte* reg, byte value, FLAGS* flags);                              // Set register a to register a and value
 void z80_call(word* pc, word* sp, word nn, Memory* memory);                     // Push pc onto stack, jump to address
-void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory);     // Conditional push pc onto stack, jump to address
+void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS* flags); // Conditional push pc onto stack, jump to address
 void z80_ccf(FLAGS* flags);                                                     // Flip the Carry flag bit
 void z80_cpl(byte* reg1, FLAGS* flags);                                         // Invert register
 void z80_dec8(byte* reg, FLAGS* flags);                                         // Decrement 8 bit register reg
