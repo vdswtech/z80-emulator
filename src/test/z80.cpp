@@ -689,134 +689,6 @@ TEST_F(Z80_COMMANDS, jp_reg)
 	EXPECT_EQ(pc, 0x1234);
 }
 
-TEST_F(Z80_COMMANDS, jp_nz_zero_false)
-{
-	pc = 0;
-	flags.zero = false;
-	z80_jp(&pc, condition_t::nz, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_nz_zero_true)
-{
-	pc = 0x1234;
-	flags.zero = true;
-	z80_jp(&pc, condition_t::nz, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_z_zero_true)
-{
-	pc = 0;
-	flags.zero = true;
-	z80_jp(&pc, condition_t::z, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_z_zero_false)
-{
-	pc = 0x1234;
-	flags.zero = false;
-	z80_jp(&pc, condition_t::z, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_nc_carry_false)
-{
-	pc = 0;
-	flags.carry = false;
-	z80_jp(&pc, condition_t::nc, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_nc_carry_true)
-{
-	pc = 0x1234;
-	flags.carry = true;
-	z80_jp(&pc, condition_t::nc, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_c_carry_true)
-{
-	pc = 0;
-	flags.carry = true;
-	z80_jp(&pc, condition_t::c, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_c_carry_false)
-{
-	pc = 0x1234;
-	flags.carry = false;
-	z80_jp(&pc, condition_t::c, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_po_parityoverflow_false)
-{
-	pc = 0;
-	flags.parityoverflow = false;
-	z80_jp(&pc, condition_t::po, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_po_parityoverflow_true)
-{
-	pc = 0x1234;
-	flags.parityoverflow = true;
-	z80_jp(&pc, condition_t::po, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_pe_parityoverflow_true)
-{
-	pc = 0;
-	flags.parityoverflow = true;
-	z80_jp(&pc, condition_t::pe, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_pe_parityoverflow_false)
-{
-	pc = 0x1234;
-	flags.parityoverflow = false;
-	z80_jp(&pc, condition_t::pe, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_p_sign_false)
-{
-	pc = 0;
-	flags.sign = false;
-	z80_jp(&pc, condition_t::p, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_p_sign_true)
-{
-	pc = 0x1234;
-	flags.sign = true;
-	z80_jp(&pc, condition_t::p, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_m_sign_true)
-{
-	pc = 0;
-	flags.sign = true;
-	z80_jp(&pc, condition_t::m, 0x1234);
-	EXPECT_EQ(pc, 0x1234);
-}
-
-TEST_F(Z80_COMMANDS, jp_m_sign_false)
-{
-	pc = 0x1234;
-	flags.sign = false;
-	z80_jp(&pc, condition_t::m, 0x5678);
-	EXPECT_EQ(pc, 0x1234);
-}
-
 TEST_F(Z80_COMMANDS, jr)
 {
 	pc = 0;
@@ -1192,6 +1064,21 @@ TEST_F(Z80_COMMANDS, reg1_xor_value_diff_value)
 	z80_ld_value(&reg1, 0x2A);
 	z80_xor(&reg1, 0x4F, &flags);
 	EXPECT_EQ(reg1, 0x65);
+}
+
+TEST_P(Z80_FLAG_COMMANDS, jp_cc_nn)
+{
+	pc = 0;
+	z80_jp(&pc, cc, 0x1234);
+	if (condition_is_met)
+	{
+		EXPECT_EQ(pc, 0x1234);
+	}
+	else
+	{
+		assert(!condition_is_met);
+		EXPECT_EQ(pc, 0);
+	}
 }
 
 TEST_P(Z80_FLAG_COMMANDS, ret_cc)
