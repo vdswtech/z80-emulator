@@ -698,70 +698,6 @@ TEST_F(Z80_COMMANDS, jr)
 	EXPECT_EQ(pc, 0);
 }
 
-TEST_F(Z80_COMMANDS, jr_nz_zero_false)
-{
-	pc = 0;
-	flags.zero = false;
-	z80_jr(&pc, condition_t::nz, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_nz_zero_true)
-{
-	pc = 12;
-	flags.zero = true;
-	z80_jr(&pc, condition_t::nz, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_z_zero_true)
-{
-	pc = 0;
-	flags.zero = true;
-	z80_jr(&pc, condition_t::z, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_z_zero_false)
-{
-	pc = 12;
-	flags.zero = false;
-	z80_jr(&pc, condition_t::z, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_nc_carry_false)
-{
-	pc = 0;
-	flags.carry = false;
-	z80_jr(&pc, condition_t::nc, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_nc_carry_true)
-{
-	pc = 12;
-	flags.carry = true;
-	z80_jr(&pc, condition_t::nc, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_c_carry_true)
-{
-	pc = 0;
-	flags.carry = true;
-	z80_jr(&pc, condition_t::c, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
-TEST_F(Z80_COMMANDS, jr_c_carry_false)
-{
-	pc = 12;
-	flags.carry = false;
-	z80_jr(&pc, condition_t::c, 10, &flags);
-	EXPECT_EQ(pc, 12);
-}
-
 TEST_F(Z80_COMMANDS, djnz_reg_zero)
 {
 	z80_ld_value(&reg1, 0x1);
@@ -1080,6 +1016,29 @@ TEST_P(Z80_FLAG_COMMANDS, jp_cc_nn)
 		EXPECT_EQ(pc, 0);
 	}
 }
+
+TEST_P(Z80_FLAG_COMMANDS, jr_c_e)
+{
+	// jr is not valid with condition types po,pe,p,m
+	// so return early and don't test if called with that
+	if (static_cast<byte>(cc) >= 4)
+	{
+		return;
+	}
+
+	pc = 0;
+	z80_jr(&pc, cc, 10, &flags);
+	if (condition_is_met)
+	{
+		EXPECT_EQ(pc, 10+2);
+	}
+	else
+	{
+		assert(!condition_is_met);
+		EXPECT_EQ(pc, 0);
+	}
+}
+
 
 TEST_P(Z80_FLAG_COMMANDS, ret_cc)
 {
