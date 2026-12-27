@@ -1,4 +1,5 @@
 #include "z80.h"
+#include "gtest/gtest.h"
 #include <gtest/gtest.h>
 
 /*
@@ -1376,3 +1377,27 @@ TEST_F(Z80_COMMANDS, reg1_xor_value_diff_value)
 	z80_xor(&reg1, 0x4F, &flags);
 	EXPECT_EQ(reg1, 0x65);
 }
+
+TEST_P(Z80_FLAG_COMMANDS, ret_cc)
+{
+	pc = 0;
+	sp = 100;
+	mem.write16(98, 0x1234);
+	z80_ret(&pc, &sp, cc, &mem, &flags);
+	if (condition_is_met)
+	{
+		EXPECT_EQ(pc, 0x1234);
+		EXPECT_EQ(sp, 98);
+	}
+	else
+	{
+		assert(!condition_is_met);
+		EXPECT_EQ(pc, 0);
+		EXPECT_EQ(sp, 100);
+	}
+}
+
+// todo: jp, jr, call
+// for jr, skip the conditions po, pe, p, and m
+
+INSTANTIATE_TEST_SUITE_P(condition_tests, Z80_FLAG_COMMANDS, testing::ValuesIn(cc_params));
