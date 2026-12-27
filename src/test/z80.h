@@ -10,7 +10,7 @@ class Z80_COMMANDS : public testing::Test
 {
 	protected:
 		Memory mem;
-		Z80 z80(&mem);
+		Z80 z80 { &mem };
 		FLAGS flags;
 		word sp, pc;
 		byte reg1, reg2;
@@ -21,7 +21,7 @@ class Z80_INSTRUCT : public testing::Test
 {
 	protected:
 		Memory mem;
-		Z80 z80(&mem);
+		Z80 z80 { &mem };
 		INSTRUCTION instruction;
 		uint8_t f;
 };
