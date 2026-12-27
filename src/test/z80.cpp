@@ -841,18 +841,18 @@ TEST_F(Z80_COMMANDS, jr_nz_zero_true)
 	EXPECT_EQ(pc, 12);
 }
 
-TEST_F(Z80_COMMANDS, jr_z_zero_false)
-{
-	pc = 0;
-	flags.zero = false;
-	z80_jr(&pc, condition_t::z, 10, &flags);
-	EXPECT_EQ(pc, 0);
-}
-
 TEST_F(Z80_COMMANDS, jr_z_zero_true)
 {
-	pc = 12;
+	pc = 0;
 	flags.zero = true;
+	z80_jr(&pc, condition_t::z, 10, &flags);
+	EXPECT_EQ(pc, 12);
+}
+
+TEST_F(Z80_COMMANDS, jr_z_zero_false)
+{
+	pc = 12;
+	flags.zero = false;
 	z80_jr(&pc, condition_t::z, 10, &flags);
 	EXPECT_EQ(pc, 12);
 }
@@ -876,15 +876,15 @@ TEST_F(Z80_COMMANDS, jr_nc_carry_true)
 TEST_F(Z80_COMMANDS, jr_c_carry_true)
 {
 	pc = 0;
-	flags.carry = false;
+	flags.carry = true;
 	z80_jr(&pc, condition_t::c, 10, &flags);
-	EXPECT_EQ(pc, 0);
+	EXPECT_EQ(pc, 12);
 }
 
 TEST_F(Z80_COMMANDS, jr_c_carry_false)
 {
 	pc = 12;
-	flags.carry = true;
+	flags.carry = false;
 	z80_jr(&pc, condition_t::c, 10, &flags);
 	EXPECT_EQ(pc, 12);
 }
@@ -1005,8 +1005,8 @@ TEST_F(Z80_COMMANDS, ret_c_carry_false)
 	mem.write16(0xFC, 0x1234);
 	flags.carry = false;
 	z80_ret(&pc, &sp, condition_t::c, &mem, &flags);
-	EXPECT_EQ(pc, 0x1234);
-	EXPECT_EQ(sp, 0x100);
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0xFE);
 }
 
 TEST_F(Z80_COMMANDS, ret_po_parityoverflow_false)
@@ -1028,8 +1028,8 @@ TEST_F(Z80_COMMANDS, ret_po_parityoverflow_true)
 	mem.write16(0xFC, 0x1234);
 	flags.parityoverflow = true;
 	z80_ret(&pc, &sp, condition_t::po, &mem, &flags);
-	EXPECT_EQ(pc, 0x1234);
-	EXPECT_EQ(sp, 0x100);
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0xFE);
 }
 
 TEST_F(Z80_COMMANDS, ret_pe_parityoverflow_true)
@@ -1051,8 +1051,8 @@ TEST_F(Z80_COMMANDS, ret_pe_parityoverflow_false)
 	mem.write16(0xFC, 0x1234);
 	flags.parityoverflow = false;
 	z80_ret(&pc, &sp, condition_t::pe, &mem, &flags);
-	EXPECT_EQ(pc, 0x1234);
-	EXPECT_EQ(sp, 0x100);
+	EXPECT_EQ(pc, 0x5678);
+	EXPECT_EQ(sp, 0xFE);
 }
 
 TEST_F(Z80_COMMANDS, ret_p_sign_false)
