@@ -689,13 +689,18 @@ TEST_F(Z80_COMMANDS, jp_reg)
 	EXPECT_EQ(pc, 0x1234);
 }
 
-TEST_F(Z80_COMMANDS, jr)
+TEST_F(Z80_COMMANDS, jr_e_positive)
 {
 	pc = 0;
 	z80_jr(&pc, 2);
-	EXPECT_EQ(pc, 4);
+	EXPECT_EQ(pc, 2+2);
+}
+
+TEST_F(Z80_COMMANDS, jr_e_negative)
+{
+	pc = 4;
 	z80_jr(&pc, -6);
-	EXPECT_EQ(pc, 0);
+	EXPECT_EQ(pc, -2+2);
 }
 
 TEST_F(Z80_COMMANDS, djnz_reg_zero)
