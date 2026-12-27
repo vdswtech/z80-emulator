@@ -894,7 +894,7 @@ TEST_F(Z80_COMMANDS, djnz_reg_zero)
 	z80_ld_value(&reg1, 0x1);
 	pc = 15;
 	z80_djnz(&reg1, &pc, 15);
-	EXPECT_EQ(pc, 30);
+	EXPECT_EQ(pc, 15);
 	EXPECT_EQ(reg1, 0x0);
 }
 
@@ -903,7 +903,7 @@ TEST_F(Z80_COMMANDS, djnz_reg_not_zero)
 	z80_ld_value(&reg1, 0x2A);
 	pc = 15;
 	z80_djnz(&reg1, &pc, 15);
-	EXPECT_EQ(pc, 15);
+	EXPECT_EQ(pc, 30);
 	EXPECT_EQ(reg1, 0x29);
 }
 
