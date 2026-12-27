@@ -46,6 +46,50 @@ const flag_test_case cc_params[16]
 	{ condition_t::m, condition_status_t::condition_is_not_met },
 };
 
+std::string flag_test_case_to_name(testing::TestParamInfo<flag_test_case> info)
+{
+	auto [cc, condition_is_met] = info.param;
+	std::string name {};
+	switch (cc)
+	{
+        case condition_t::nz:
+			name += "nz";
+			break;
+        case condition_t::z:
+			name += "z";
+			break;
+        case condition_t::nc:
+			name += "nc";
+			break;
+        case condition_t::c:
+			name += "c";
+			break;
+        case condition_t::po:
+			name += "po";
+			break;
+        case condition_t::pe:
+			name += "pe";
+			break;
+        case condition_t::p:
+			name += "p";
+			break;
+        case condition_t::m:
+			name += "m";
+			break;
+	}
+	switch (condition_is_met)
+	{
+
+        case condition_status_t::condition_is_met:
+			name += "_condition_is_met";
+			break;
+        case condition_status_t::condition_is_not_met:
+			name += "_condition_is_not_met";
+			break;
+	}
+	return name;
+}
+
 class Z80_FLAG_COMMANDS : public testing::TestWithParam<flag_test_case>
 {
 	protected:

@@ -1216,4 +1216,4 @@ TEST_P(Z80_FLAG_COMMANDS, ret_cc)
 // todo: jp, jr, call
 // for jr, skip the conditions po, pe, p, and m
 
-INSTANTIATE_TEST_SUITE_P(condition_tests, Z80_FLAG_COMMANDS, testing::ValuesIn(cc_params));
+INSTANTIATE_TEST_SUITE_P(condition_tests, Z80_FLAG_COMMANDS, testing::ValuesIn(cc_params), flag_test_case_to_name);
