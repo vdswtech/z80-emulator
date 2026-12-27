@@ -12,7 +12,6 @@ enum class label_gap_size
 	word,
 };
 
-// typedef std::tuple<uint16_t, label_gap_size, std::string_view> label_gap_t;
 struct label_gap
 {
 	uint16_t address;
