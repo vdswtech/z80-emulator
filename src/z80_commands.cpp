@@ -178,7 +178,7 @@ void z80_call(word* pc, word* sp, word nn, Memory* memory)
 void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS* flags)
 {
 	bool condition;
-	word pc_value = 0x0000;
+	word pc_value = (*pc);
 	switch (cc)
 	{
         case condition_t::nz:
@@ -186,37 +186,33 @@ void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS
 			break;
         case condition_t::z:
 			condition = (flags->zero);
-			pc_value = (*pc);
 			break;
         case condition_t::nc:
 			condition = (!flags->carry);
 			break;
         case condition_t::c:
 			condition = (flags->carry);
-			pc_value = (*pc);
 			break;
         case condition_t::po:
 			condition = (!flags->parityoverflow);
 			break;
         case condition_t::pe:
 			condition = (flags->parityoverflow);
-			pc_value = (*pc);
 			break;
         case condition_t::p:
 			condition = (!flags->sign);
 			break;
         case condition_t::m:
 			condition = (flags->sign);
-			pc_value = (*pc);
 			break;
 		default:
 			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(cc)));
 	}
 	if (condition)
 	{
-		(*pc) = (nn + 3);
+		memory->write16((*pc) + 3, pc_value);
 		(*sp) += 2;
-		memory->write16((*sp), pc_value);
+		(*pc) = nn;
 	}
 }
 
