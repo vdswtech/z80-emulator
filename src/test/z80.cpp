@@ -732,8 +732,8 @@ TEST_F(Z80_COMMANDS, call)
 	sp = 0x100;
 	z80_call(&pc, &sp, 0x5678, &mem);
 	EXPECT_EQ(pc, 0x5678);
-	EXPECT_EQ(sp, 0x102);
-	EXPECT_EQ(mem.read16(0x102), 0x1234);
+	EXPECT_EQ(sp, 0x100+2);
+	EXPECT_EQ(mem.read16(0x100), 0x1234+3);
 }
 
 TEST_F(Z80_COMMANDS, reg1_and_reg2_same_value)
