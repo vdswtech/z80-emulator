@@ -1,0 +1,35 @@
+<!DOCTYPE HTML>
+
+<html>
+	<head>
+		<title>Z80 CPU</title>
+		<meta charset='UTF-8'>
+		<meta name='rating' content='General'>
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<h1 align="center">Building</h1> 
+		<h2 align="center">Software without test cases</h2>
+		<p>Required tools:</p>
+		<ul>
+			<li><a href="https://gcc.gnu.org/">G++</a></li>
+			<li><a href="https://www.gnu.org/software/make/">Make</a></li>
+		</ul>
+		<p>To compile the source code, simply run <code>make emulator</code>. The resulting binary will be the emulator.</p>
+		<h2 align="center">Software with test cases</h2>
+		<p>Required tools:</p>
+		<ul>
+			<li><a href="https://gcc.gnu.org/">G++</a></li>
+			<li><a href="https://github.com/google/googletest">Google Test Suite</a></li>
+			<li><a href="https://www.gnu.org/software/make/">Make</a></li>
+		</ul>
+		<p>Optional tools:</p>
+		<ul>
+			<li><a href="https://www.sourceware.org/gdb/">GDB</a></li>
+		</ul>
+		<p>To compile the source code, simply run <code>make test_emulator</code>. The resulting binary will create a binary that will test all the functions for the emulator. This is useful for debugging any issues that crop up in the emulator. The binary is also setup to interface with <a href="https://www.sourceware.org/gdb/">GDBi</a>.</p>
+		<footer>
+			<p><small>&copy; 2027 Allison Ramasami and Victoria Wolter. Content is licensed under the <a rel="license" href="https://mit-license.org/"> MIT LICENSE </a></small></p>
+		</footer>
+	</body>
+</html>
