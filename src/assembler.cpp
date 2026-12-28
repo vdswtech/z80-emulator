@@ -29,9 +29,9 @@ enum class number_operand_t
 
 struct partial_decode
 {
-	bytes_t bytes;
+	bytes_t instruction_bytes;
 	number_operand_t operand_type;
-	std::string_view number_operand;
+	std::string_view operand;
 };
 
 Assembler::Assembler(Memory *memory)
@@ -138,7 +138,7 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
  * @param instruction  A string containing any single instruction.
  * @return             A list of bytes representing that instruction.
  */
-bytes_t Assembler::encode_no_label(mnemonic_t mnemonic, operands_t operands)
+bytes_t encode_no_label(mnemonic_t mnemonic, operands_t operands)
 {
 	bytes_t bytes = {};
 	size_t num_operands = operands.size();
@@ -471,6 +471,103 @@ bytes_t Assembler::encode_instruction_no_label(std::string_view instruction)
 	return encode_no_label(mnemonic, operands);
 }
 
+partial_decode partial_encode_instruction_maybe_label(mnemonic_t mnemonic, operands_t operands)
+{
+	if (mnemonic == "jr")
+	{
+		assert_operands_is_between_length(operands, 1, 2);
+		switch (operands.size())
+		{
+			case 1:
+			{
+				// jr d 0x18 dddddddd
+				return { {0x18}, number_operand_t::offset8, operands[0] };
+			}
+			case 2:
+			{
+				// jr c, d 001cc000 dddddddd
+				byte instruction_byte = encode_condition_operand_instruction(0x00, operands[0]);
+				if (instruction_byte > 0x18)
+				{
+					throw std::invalid_argument(std::format("jr c, d cannot take condition {}", operands[0]));
+				}
+				instruction_byte |= 0x20;
+				return { {instruction_byte}, number_operand_t::offset8, operands[1] };
+			}
+		}
+	}
+	else if (mnemonic == "djnz")
+	{
+		// djnz d 0x10 dddddddd
+		return { {0x10}, number_operand_t::offset8, operands[0] };
+	}
+	else if (mnemonic == "jp")
+	{
+		assert_operands_is_between_length(operands, 1, 2);
+		switch (operands.size())
+		{
+			case 1:
+			{
+				// jp nn 0xc3 nnnnnnnn nnnnnnnn
+				return { {0xC3}, number_operand_t::direct16, operands[0] };
+			}
+			case 2:
+			{
+				// jp cc, nn 11rrr010 nnnnnnnn nnnnnnnn
+				byte instruction_byte = encode_condition_operand_instruction(0b11000010, operands[0]);
+				return { {instruction_byte}, number_operand_t::direct16, operands[1] };
+			}
+		}
+	}
+	else if (mnemonic == "call")
+	{
+		assert_operands_is_between_length(operands, 1, 2);
+		switch (operands.size())
+		{
+			case 1:
+			{
+				// call nn 0xcd nnnnnnnn nnnnnnnn
+				return { {0xCD}, number_operand_t::direct16, operands[0] };
+			}
+			case 2:
+			{
+				// call cc, nn 11rrr100 nnnnnnnn nnnnnnnn
+				byte instruction_byte = encode_condition_operand_instruction(0b11000100, operands[0]);
+				return { {instruction_byte}, number_operand_t::direct16, operands[1] };
+			}
+		}
+	}
+	else if (mnemonic == "ld")
+	{
+		// current stages of parsing ld
+		// - (ix+d)
+		// - hl
+		// - a
+		// - ii
+		// - reg8
+		// - reg16
+		//
+		// special cases
+		// ld ss, (nn) 0xed 01ss1011 nnnnnnnn nnnnnnnn
+		// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
+		// ld (nn), ss 0xed 01ss1011 nnnnnnnn nnnnnnnn
+		//
+		// ld ii, (nn) 0xdd/0xfd 0x2a nnnnnnnn nnnnnnnn
+		// ld ii, nn 0xdd/0xfd 0x21 nnnnnnnn nnnnnnnn
+		// ld (nn), ii 0xdd/0xfd 0x22 nnnnnnnn nnnnnnnn
+		//
+		// ld hl, (nn) 0x2a nnnnnnnn nnnnnnnn
+		// ld a, (nn)  0x3a nnnnnnnn nnnnnnnn
+		// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
+		// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
+		bytes_t instruction_bytes = encode_no_label(mnemonic, operands);
+		return { instruction_bytes, number_operand_t::none, {} };
+	}
+	// else, not a label instruction
+	bytes_t instruction_bytes = encode_no_label(mnemonic, operands);
+	return { instruction_bytes, number_operand_t::none, {} };
+}
+
 /**
  * Take an entire program and encode it into bytes. Supports labels, comments, db, dw, ds, equ, org.
  *
@@ -597,9 +694,9 @@ bytes_t Assembler::encode_program(std::istream& program)
 				{
 					case 1:
 					{
-						// jp nn 0xC3 nnnnnnnn nnnnnnnn
+						// jp nn 0xc3 nnnnnnnn nnnnnnnn
 						std::string label { operands[0] };
-						encoded_instruction = { 0xC3, 0x00, 0x00 };
+						encoded_instruction = { 0xc3, 0x00, 0x00 };
 						label_gaps_to_fill.push_back({
 							static_cast<uint16_t>(current_address + 1),
 							label_gap_size::word,
@@ -629,9 +726,9 @@ bytes_t Assembler::encode_program(std::istream& program)
 				{
 					case 1:
 					{
-						// call nn 0xCD nnnnnnnn nnnnnnnn
+						// call nn 0xcd nnnnnnnn nnnnnnnn
 						std::string label { operands[0] };
-						encoded_instruction = { 0xCD, 0x00, 0x00 };
+						encoded_instruction = { 0xcd, 0x00, 0x00 };
 						label_gaps_to_fill.push_back({
 							static_cast<uint16_t>(current_address + 1),
 							label_gap_size::word,
@@ -665,16 +762,16 @@ bytes_t Assembler::encode_program(std::istream& program)
 				// - reg16
 				//
 				// special cases
-				// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
+				// ld ss, (nn) 0xed 01ss1011 nnnnnnnn nnnnnnnn
 				// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
-				// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
+				// ld (nn), ss 0xed 01ss1011 nnnnnnnn nnnnnnnn
 				//
-				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
-				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
-				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
+				// ld ii, (nn) 0xdd/0xfd 0x2a nnnnnnnn nnnnnnnn
+				// ld ii, nn 0xdd/0xfd 0x21 nnnnnnnn nnnnnnnn
+				// ld (nn), ii 0xdd/0xfd 0x22 nnnnnnnn nnnnnnnn
 				//
-				// ld hl, (nn) 0x2A nnnnnnnn nnnnnnnn
-				// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
+				// ld hl, (nn) 0x2a nnnnnnnn nnnnnnnn
+				// ld a, (nn)  0x3a nnnnnnnn nnnnnnnn
 				// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
 				// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
 				encoded_instruction = encode_no_label(mnemonic, operands);
