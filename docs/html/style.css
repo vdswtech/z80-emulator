@@ -1,127 +1,131 @@
 :root {
-  /* Color Palette: DIP-40 Ceramic, Silkscreen White & Zilog Orange */
-  --bg-primary: #141517;        /* IC package charcoal */
-  --bg-panel: #1e2024;          /* Register/Memory block background */
-  --text-main: #e6e8ec;         /* Silkscreen off-white */
-  --text-muted: #8b929e;        /* Pinout label gray */
-  --accent-zilog: #e84c22;      /* Classic 1970s Zilog red-orange */
-  --accent-phosphor: #33ff66;   /* Active bus / high-signal green */
-  --border-pin: #3a3f47;        /* IC pin silver/gray */
-
-  /* Typography */
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-  --font-sans: 'Helvetica Neue', Arial, sans-serif;
+	--bg-primary: #141517;
+	--bg-panel: #1e2024;
+	--text-main: #e6e8ec;
+	--text-muted: #8b929e;
+	--accent-zilog: #e84c22;
+	--accent-phosphor: #33ff66;
+	--border-pin: #3a3f47;
+	--font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+	--font-sans: 'Helvetica Neue', Arial, sans-serif;
 }
 
 * {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-main);
-  font-family: var(--font-mono);
-  line-height: 1.6;
-  margin: 0;
-  padding: 2rem;
+	background-color: var(--bg-primary);
+	color: var(--text-main);
+	font-family: var(--font-mono);
+	line-height: 1.6;
+	margin: 0;
+	padding: 2rem;
 }
 
-/* Datasheet Header Style */
 header {
-  border-top: 4px solid var(--accent-zilog);
-  border-bottom: 2px solid var(--text-main);
-  padding: 1rem 0;
-  margin-bottom: 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+	border-top: 4px solid var(--accent-zilog);
+	border-bottom: 2px solid var(--text-main);
+	padding: 1rem 0;
+	margin-bottom: 2rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
 }
 
 h1, h2, h3 {
-  font-family: var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: 0;
+	font-family: var(--font-sans);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	margin-top: 0;
 }
 
 h1 {
-  color: var(--accent-zilog);
-  font-weight: 800;
+	color: var(--accent-zilog);
+	font-weight: 800;
 }
 
-/* Register / Memory Block Cards */
 .z80-card {
-  background-color: var(--bg-panel);
-  border: 1px solid var(--border-pin);
-  border-left: 4px solid var(--accent-zilog);
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+	background-color: var(--bg-panel);
+	border: 1px solid var(--border-pin);
+	border-left: 4px solid var(--accent-zilog);
+	padding: 1.25rem;
+	margin-bottom: 1.5rem;
 }
 
-/* Pinout & Opcode Tables */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-  font-size: 0.9rem;
+table.instructions {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 1rem 0;
+	font-size: 0.9rem;
+}
+
+table.flags{
+	border-collapse: collapse;
+	margin: 1rem 0;
+	font-size: 0.9rem;
+}
+
+table.asm_instruction{
+	border-collapse: collapse;
+	margin: 1rem 0;
+	font-size: 0.9rem;
 }
 
 th {
-  background-color: var(--accent-zilog);
-  color: #ffffff;
-  text-align: left;
-  padding: 0.5rem 0.75rem;
-  text-transform: uppercase;
+	background-color: var(--accent-zilog);
+	color: #ffffff;
+	text-align: left;
+	padding: 0.5rem 0.75rem;
+	text-transform: uppercase;
 }
 
 td {
-  border: 1px solid var(--border-pin);
-  padding: 0.5rem 0.75rem;
+	border: 1px solid var(--border-pin);
+	padding: 0.5rem 0.75rem;
 }
 
 tr:nth-child(even) {
-  background-color: rgba(255, 255, 255, 0.03);
+	background-color: rgba(255, 255, 255, 0.03);
 }
 
-/* Assembly Code & Hex Dump Blocks */
 pre, code {
-  background-color: #0d0e10;
-  color: var(--accent-phosphor);
-  border: 1px solid var(--border-pin);
-  font-family: var(--font-mono);
+	background-color: #0d0e10;
+	color: var(--accent-phosphor);
+	border: 1px solid var(--border-pin);
+	font-family: var(--font-mono);
 }
 
 code {
-  padding: 0.15rem 0.4rem;
+	padding: 0.15rem 0.4rem;
 }
 
 pre {
-  padding: 1rem;
-  overflow-x: auto;
+	padding: 1rem;
+	overflow-x: auto;
 }
 
-/* Active-Low Signal Overline (e.g., MREQ, IORQ, RD, WR) */
 .active-low {
-  text-decoration: overline;
-  font-weight: bold;
+	text-decoration: overline;
+	font-weight: bold;
 }
 
 a:link {
-  color: #33ff33;
-  text-decoration: underline;
+	color: #33ff33;
+	text-decoration: underline;
 }
 
 a:visited {
-  color: #1f991f;
+	color: #1f991f;
 }
 
 a:hover {
-  color: #0d110d;
-  background-color: #33ff33;
-  text-decoration: none;
+	color: #0d110d;
+	background-color: #33ff33;
+	text-decoration: none;
 }
 
 a:active {
-  color: #0d110d;
-  background-color: #ccffcc;
+	color: #0d110d;
+	background-color: #ccffcc;
 }
