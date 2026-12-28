@@ -19,6 +19,21 @@ struct label_gap
 	std::string label;
 };
 
+enum class number_operand_t
+{
+	none,
+	offset8,
+	direct16,
+	indirect16,
+};
+
+struct partial_decode
+{
+	bytes_t bytes;
+	number_operand_t operand_type;
+	std::string_view number_operand;
+};
+
 Assembler::Assembler(Memory *memory)
 {
 	mem_ptr = 0;
