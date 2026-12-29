@@ -835,6 +835,24 @@ TEST_F(AssemblerTest, djnz_e)
 	InstructionAssembleTest("djnz -2", { 0x10, 0xFC });
 }
 
+TEST_F(AssemblerTest, jr_e)
+{
+	InstructionAssembleTest("jr 2", { 0x18, 0x00 });
+	InstructionAssembleTest("jr -2", { 0x18, 0xFC });
+}
+
+TEST_F(AssemblerTest, jr_c_e)
+{
+	InstructionAssembleTest("jr nz, 2",  { 0x20, 0x00 });
+	InstructionAssembleTest("jr nz, -2", { 0x20, 0xFC });
+	InstructionAssembleTest("jr z, 2",   { 0x28, 0x00 });
+	InstructionAssembleTest("jr z, -2",  { 0x28, 0xFC });
+	InstructionAssembleTest("jr nc, 2",  { 0x30, 0x00 });
+	InstructionAssembleTest("jr nc, -2", { 0x30, 0xFC });
+	InstructionAssembleTest("jr c, 2",   { 0x38, 0x00 });
+	InstructionAssembleTest("jr c, -2",  { 0x38, 0xFC });
+}
+
 TEST_F(AssemblerTest, basic_program)
 {
 	ProgramAssembleTest(
