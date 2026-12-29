@@ -22,7 +22,7 @@ struct label_gap
 enum class number_operand_t
 {
 	none,
-	offset8,
+	reljumpoffset8,
 	direct16,
 	indirect16,
 };
@@ -482,7 +482,7 @@ partial_encode partial_encode_instruction(std::string_view instruction)
 			case 1:
 			{
 				// jr d 0x18 dddddddd
-				return { {0x18}, number_operand_t::offset8, operands[0] };
+				return { {0x18}, number_operand_t::reljumpoffset8, operands[0] };
 			}
 			case 2:
 			{
@@ -493,14 +493,14 @@ partial_encode partial_encode_instruction(std::string_view instruction)
 					throw std::invalid_argument(std::format("jr c, d cannot take condition {}", operands[0]));
 				}
 				instruction_byte |= 0x20;
-				return { {instruction_byte}, number_operand_t::offset8, operands[1] };
+				return { {instruction_byte}, number_operand_t::reljumpoffset8, operands[1] };
 			}
 		}
 	}
 	else if (mnemonic == "djnz")
 	{
 		// djnz d 0x10 dddddddd
-		return { {0x10}, number_operand_t::offset8, operands[0] };
+		return { {0x10}, number_operand_t::reljumpoffset8, operands[0] };
 	}
 	else if (mnemonic == "jp")
 	{
@@ -647,7 +647,7 @@ bytes_t Assembler::encode_program(std::istream& program)
 				};
 				std::string label { partial_encoding.operand };
 
-				if (partial_encoding.operand_type == number_operand_t::offset8)
+				if (partial_encoding.operand_type == number_operand_t::reljumpoffset8)
 				{
 					label_gaps_to_fill.push_back({
 						end_of_instruction_address,
