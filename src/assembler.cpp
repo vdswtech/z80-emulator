@@ -471,8 +471,9 @@ bytes_t Assembler::encode_instruction_no_label(std::string_view instruction)
 	return encode_no_label(mnemonic, operands);
 }
 
-partial_encode partial_encode_instruction(mnemonic_t mnemonic, operands_t operands)
+partial_encode partial_encode_instruction(std::string_view instruction)
 {
+	auto [mnemonic, operands] = split_instruction(instruction);
 	if (mnemonic == "jr")
 	{
 		assert_operands_is_between_length(operands, 1, 2);
@@ -636,9 +637,8 @@ bytes_t Assembler::encode_program(std::istream& program)
 			// everything else can be handled normally
 
 			std::string_view instruction { line.substr(instruction_start, instruction_end - instruction_start) };
-			auto [mnemonic, operands] = split_instruction(instruction);
+			partial_encode partial_encoding = partial_encode_instruction(instruction);
 
-			partial_encode partial_encoding = partial_encode_instruction(mnemonic, operands);
 			bytes_t encoded_instruction { partial_encoding.instruction_bytes };
 			if (partial_encoding.operand_type != number_operand_t::none)
 			{
