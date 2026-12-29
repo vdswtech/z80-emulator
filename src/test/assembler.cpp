@@ -870,6 +870,23 @@ TEST_F(AssemblerTest, jp_cc_nn)
 	InstructionAssembleTest("jp m, 1234h",  { 0xFA, 0x34, 0x12 });
 }
 
+TEST_F(AssemblerTest, call_nn)
+{
+	InstructionAssembleTest("call 1234h", { 0xCD, 0x34, 0x12 });
+}
+
+TEST_F(AssemblerTest, call_cc_nn)
+{
+	InstructionAssembleTest("call nz, 1234h", { 0xC4, 0x34, 0x12 });
+	InstructionAssembleTest("call z, 1234h",  { 0xCC, 0x34, 0x12 });
+	InstructionAssembleTest("call nc, 1234h", { 0xD4, 0x34, 0x12 });
+	InstructionAssembleTest("call c, 1234h",  { 0xDC, 0x34, 0x12 });
+	InstructionAssembleTest("call po, 1234h", { 0xE4, 0x34, 0x12 });
+	InstructionAssembleTest("call pe, 1234h", { 0xEC, 0x34, 0x12 });
+	InstructionAssembleTest("call p, 1234h",  { 0xF4, 0x34, 0x12 });
+	InstructionAssembleTest("call m, 1234h",  { 0xFC, 0x34, 0x12 });
+}
+
 TEST_F(AssemblerTest, basic_program)
 {
 	ProgramAssembleTest(
