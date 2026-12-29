@@ -853,6 +853,23 @@ TEST_F(AssemblerTest, jr_c_e)
 	InstructionAssembleTest("jr c, -2",  { 0x38, 0xFC });
 }
 
+TEST_F(AssemblerTest, jp_nn)
+{
+	InstructionAssembleTest("jp 1234h", { 0xC3, 0x34, 0x12 });
+}
+
+TEST_F(AssemblerTest, jp_cc_nn)
+{
+	InstructionAssembleTest("jp nz, 1234h", { 0xC2, 0x34, 0x12 });
+	InstructionAssembleTest("jp z, 1234h",  { 0xCA, 0x34, 0x12 });
+	InstructionAssembleTest("jp nc, 1234h", { 0xD2, 0x34, 0x12 });
+	InstructionAssembleTest("jp c, 1234h",  { 0xDA, 0x34, 0x12 });
+	InstructionAssembleTest("jp po, 1234h", { 0xE2, 0x34, 0x12 });
+	InstructionAssembleTest("jp pe, 1234h", { 0xEA, 0x34, 0x12 });
+	InstructionAssembleTest("jp p, 1234h",  { 0xF2, 0x34, 0x12 });
+	InstructionAssembleTest("jp m, 1234h",  { 0xFA, 0x34, 0x12 });
+}
+
 TEST_F(AssemblerTest, basic_program)
 {
 	ProgramAssembleTest(
