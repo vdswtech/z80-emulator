@@ -959,7 +959,7 @@ TEST_F(AssemblerTest, djnz_program)
 	);
 }
 
-TEST_F(AssemblerTest, jr_d_program)
+TEST_F(AssemblerTest, jr_e_program)
 {
 	ProgramAssembleTest(
 		"jr next\n"
@@ -972,7 +972,7 @@ TEST_F(AssemblerTest, jr_d_program)
 	);
 }
 
-TEST_F(AssemblerTest, jr_c_d_program)
+TEST_F(AssemblerTest, jr_c_e_program)
 {
 	ProgramAssembleTest(
 		"jr nz, next\n"
