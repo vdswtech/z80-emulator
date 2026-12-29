@@ -829,6 +829,12 @@ TEST_F(AssemblerTest, set_ixiy_indirect)
 	InstructionAssembleTest("set 7, (iy+1)", { 0xFD, 0xCB, 0xFE, 0x01 });
 }
 
+TEST_F(AssemblerTest, djnz_e)
+{
+	InstructionAssembleTest("djnz 2", { 0x10, 0x00 });
+	InstructionAssembleTest("djnz -2", { 0x10, 0xFC });
+}
+
 TEST_F(AssemblerTest, basic_program)
 {
 	ProgramAssembleTest(
