@@ -274,6 +274,28 @@ byte encode_number_offset8(std::string_view offset_number8)
 }
 
 /**
+ * Encode a string representing a relative jump offset into a signed 8-bit number. Support binary, octal, hexadecimal, or decimal.
+ * 1010000b = %1010000 = 120o = o120 = 80 = 50h = $50
+ *
+ * @param reljumpoffset_number8	The string containing the number to encode.
+ * @return						The 8-bit number minus 2 represented as a byte. Throw an exception if the number doesn't fit inside the adjusted 8 bit window.
+ */
+byte encode_number_reljumpoffset8(std::string_view reljumpoffset_number8)
+{
+	int encoded_number = encode_number(reljumpoffset_number8);
+	if (encoded_number < INT8_MIN + 2 || encoded_number > INT8_MAX + 2)
+	{
+		throw std::out_of_range(
+			std::format("{} is outside the bounds of -126 to 129", reljumpoffset_number8)
+		);
+	}
+	else
+	{
+		return offset_to_byte(encoded_number - 2);
+	}
+}
+
+/**
  * Encode a string representing a number into an unsigned 8-bit number. Support binary, octal, hexadecimal, or decimal.
  * 1010000b = %1010000 = 120o = o120 = 80 = 50h = $50
  *
@@ -371,6 +393,18 @@ void push_back_offset8(bytes_t& bytes, std::string_view index_reg_string)
 		//    start of offset
 		bytes.push_back(encode_number_offset8(index_reg_string.substr(3)));
 	}
+}
+
+/**
+ * Append the byte representing the relative jump offset given as an integer between -126 to 129 to the bytes object.
+ * {0x18}, "2" => {0x18, 0x00}
+ *
+ * @param bytes           The bytes object to append to.
+ * @param reljumpoffset8  The string representing the relative jump offset.
+ */
+void push_back_reljumpoffset8(bytes_t &bytes, std::string_view reljumpoffset8) 
+{
+	bytes.push_back(encode_number_reljumpoffset8(reljumpoffset8));
 }
 
 /**
