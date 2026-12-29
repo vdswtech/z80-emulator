@@ -217,10 +217,7 @@ void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS
 
 void z80_ccf(FLAGS* flags)
 {
-	if (flags->carry == true)
-		flags->carry = false;
-	else
-		flags->carry = true;
+	flags->carry = ! flags->carry;
 }
 
 void z80_cpl(byte* reg1, FLAGS* flags)
