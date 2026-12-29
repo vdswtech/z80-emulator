@@ -178,7 +178,6 @@ void z80_call(word* pc, word* sp, word nn, Memory* memory)
 void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS* flags)
 {
 	bool condition;
-	word pc_value = (*pc);
 	switch (cc)
 	{
         case condition_t::nz:
@@ -210,8 +209,8 @@ void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS
 	}
 	if (condition)
 	{
-		memory->write16((*pc) + 3, pc_value);
-		(*sp) += 2;
+		(*pc) = (*pc) + 3;
+		memory->write16((*sp), (*pc));
 		(*pc) = nn;
 	}
 }
