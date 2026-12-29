@@ -77,7 +77,7 @@ void z80_inc8(byte* reg, FLAGS* flags);                                         
 void z80_inc16(word* registers);                                                          // Increment a 16 bit register
 void z80_jp(word* pc, word nn);                                                           // Jump to address
 void z80_jp(word* pc, word* reg);                                                         // Jump to address based on register contents
-void z80_jp(word* pc, condition_t cc, word nn);		  					          		  // Conditional jump to address
+void z80_jp(word* pc, condition_t cc, word nn, FLAGS* flags);  		          		      // Conditional jump to address
 void z80_jr(word* pc, int  jmp);                                                          // Add jmp to pc and jump to that location
 void z80_jr(word* pc, condition_t c, int  jmp, FLAGS* flags);                             // Add jmp to pc and jump to that location, flags dependent
 void z80_ld(byte* to, byte* from);                                                        // Load register from to register to

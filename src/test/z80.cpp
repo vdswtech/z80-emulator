@@ -834,7 +834,7 @@ TEST_F(Z80_COMMANDS, reg1_xor_value_diff_value)
 TEST_P(Z80_FLAG_COMMANDS, jp_cc_nn)
 {
 	pc = 0;
-	z80_jp(&pc, cc, 0x1234);
+	z80_jp(&pc, cc, 0x1234, &flags);
 	if (condition_is_met)
 	{
 		EXPECT_EQ(pc, 0x1234);

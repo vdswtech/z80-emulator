@@ -318,8 +318,42 @@ void z80_jp(word *pc, word *reg)
 	(*pc) = (*reg);
 }
 
-void z80_jp(word *pc, condition_t cc, word nn)
+void z80_jp(word *pc, condition_t cc, word nn, FLAGS* flags)
 {
+	bool condition;
+	switch (cc)
+	{
+        case condition_t::nz:
+			condition = (!flags->zero);
+			break;
+        case condition_t::z:
+			condition = (flags->zero);
+			break;
+        case condition_t::nc:
+			condition = (!flags->carry);
+			break;
+        case condition_t::c:
+			condition = (flags->carry);
+			break;
+        case condition_t::po:
+			condition = (!flags->parityoverflow);
+			break;
+        case condition_t::pe:
+			condition = (flags->parityoverflow);
+			break;
+        case condition_t::p:
+			condition = (!flags->sign);
+			break;
+        case condition_t::m:
+			condition = (flags->sign);
+			break;
+		default:
+			throw std::invalid_argument(std::format("jp does not support condition type {}", static_cast<byte>(cc)));
+	}
+	if (condition)
+	{
+		(*pc) = nn;
+	}
 }
 
 void z80_jr(word* pc, int  jmp)
