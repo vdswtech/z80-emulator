@@ -22,7 +22,7 @@ class Assembler
 		Memory* memory;
 	public:
 		Assembler(Memory *memory);
-		bytes_t encode_instruction_no_label(std::string_view instruction);
+		bytes_t encode_instruction(std::string_view instruction);
 		bytes_t encode_program(std::istream& program);
 		void write_all(bytes_t bytes);
 };

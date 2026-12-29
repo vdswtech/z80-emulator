@@ -465,12 +465,6 @@ bytes_t encode_no_label(mnemonic_t mnemonic, operands_t operands)
 	throw std::invalid_argument(std::format("unknown instruction {} {}", mnemonic, operands));
 }
 
-bytes_t Assembler::encode_instruction_no_label(std::string_view instruction)
-{
-	auto [mnemonic, operands] = split_instruction(instruction);
-	return encode_no_label(mnemonic, operands);
-}
-
 partial_encode partial_encode_instruction(std::string_view instruction)
 {
 	auto [mnemonic, operands] = split_instruction(instruction);
@@ -567,6 +561,27 @@ partial_encode partial_encode_instruction(std::string_view instruction)
 	// else, not a label instruction
 	bytes_t instruction_bytes = encode_no_label(mnemonic, operands);
 	return { instruction_bytes, number_operand_t::none, {} };
+}
+
+bytes_t Assembler::encode_instruction(std::string_view instruction)
+{
+	partial_encode partial_encoding = partial_encode_instruction(instruction);
+	bytes_t encoded_instruction { partial_encoding.instruction_bytes };
+	switch (partial_encoding.operand_type)
+	{
+        case number_operand_t::none:
+			break;
+        case number_operand_t::reljumpoffset8:
+			push_back_reljumpoffset8(encoded_instruction, partial_encoding.operand);
+			break;
+        case number_operand_t::direct16:
+			push_back_number16(encoded_instruction, partial_encoding.operand);
+			break;
+        case number_operand_t::indirect16:
+			push_back_indirect16(encoded_instruction, partial_encoding.operand);
+			break;
+	}
+	return encoded_instruction;
 }
 
 /**

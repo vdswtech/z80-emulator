@@ -56,7 +56,7 @@ class AssemblerTest : public testing::Test
 		 */
 		void InstructionAssembleTest(std::string_view instruction, bytes_t expected_bytes)
 		{
-			bytes_t bytes = assembler.encode_instruction_no_label(instruction);
+			bytes_t bytes = assembler.encode_instruction(instruction);
 			EXPECT_TRUE(
 				ExpectAssemblesTo(
 					instruction,
