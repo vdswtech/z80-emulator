@@ -27,11 +27,11 @@ enum class number_operand_t
 	indirect16,
 };
 
-struct partial_decode
+struct partial_encode
 {
-	bytes_t bytes;
+	bytes_t instruction_bytes;
 	number_operand_t operand_type;
-	std::string_view number_operand;
+	std::string_view operand;
 };
 
 Assembler::Assembler(Memory *memory)
