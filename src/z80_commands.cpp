@@ -443,7 +443,6 @@ void z80_ret(word* sp, word* pc, Memory* memory)
 void z80_ret(word* pc, word* sp, condition_t cc, Memory *memory, FLAGS* flags)
 {
 	bool condition;
-	word pc_value = 0x0000;
 	switch (cc)
 	{
         case condition_t::nz:
@@ -451,36 +450,32 @@ void z80_ret(word* pc, word* sp, condition_t cc, Memory *memory, FLAGS* flags)
 			break;
         case condition_t::z:
 			condition = (flags->zero);
-			pc_value = (*pc);
 			break;
         case condition_t::nc:
 			condition = (!flags->carry);
 			break;
         case condition_t::c:
 			condition = (flags->carry);
-			pc_value = (*pc);
 			break;
         case condition_t::po:
 			condition = (!flags->parityoverflow);
 			break;
         case condition_t::pe:
 			condition = (flags->parityoverflow);
-			pc_value = (*pc);
 			break;
         case condition_t::p:
 			condition = (!flags->sign);
 			break;
         case condition_t::m:
 			condition = (flags->sign);
-			pc_value = (*pc);
 			break;
 		default:
 			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(cc)));
 	}
 	if (condition)
 	{
-		(*sp) = 0xFE;
 		(*pc) = memory->read16((*sp));
+		(*sp) -= 2;
 	}
 }
 

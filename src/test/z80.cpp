@@ -873,7 +873,7 @@ TEST_P(Z80_FLAG_COMMANDS, ret_cc)
 {
 	pc = 0;
 	sp = 100;
-	mem.write16(98, 0x1234);
+	mem.write16(100, 0x1234);
 	z80_ret(&pc, &sp, cc, &mem, &flags);
 	if (condition_is_met)
 	{
