@@ -66,12 +66,6 @@ table.flags{
 	font-size: 0.9rem;
 }
 
-table.asm_instruction{
-	border-collapse: collapse;
-	margin: 1rem 0;
-	font-size: 0.9rem;
-}
-
 th {
 	background-color: var(--accent-zilog);
 	color: #ffffff;
