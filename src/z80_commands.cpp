@@ -205,7 +205,7 @@ void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS
 			condition = (flags->sign);
 			break;
 		default:
-			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(cc)));
+			throw std::invalid_argument(std::format("call does not support condition type {}", static_cast<byte>(cc)));
 	}
 	if (condition)
 	{
@@ -269,12 +269,27 @@ void z80_ex(word* reg, word* reg_p)
 void z80_exx(word* BC, word* BC_p, word* DE, word* DE_p, word* HL, word* HL_p)
 {
 	word tmp;
+
+	/*
+	 * Swap BC and BC_p
+	 */
+
 	tmp = (*BC);
 	(*BC) = (*BC_p);
 	(*BC_p) = tmp;
+
+	/*
+	 * Swap DE and DE_p
+	 */
+
 	tmp = (*DE);
 	(*DE) = (*DE_p);
 	(*DE_p) = tmp;
+
+	/*
+	 * Swap HL and HL_p
+	 */
+
 	tmp = (*HL);
 	(*HL) = (*HL_p);
 	(*HL_p) = tmp;
@@ -352,9 +367,7 @@ void z80_jp(word *pc, condition_t cc, word nn, FLAGS* flags)
 			throw std::invalid_argument(std::format("jp does not support condition type {}", static_cast<byte>(cc)));
 	}
 	if (condition)
-	{
 		(*pc) = nn;
-	}
 }
 
 void z80_jr(word* pc, int  jmp)
@@ -506,7 +519,7 @@ void z80_ret(word* pc, word* sp, condition_t cc, Memory *memory, FLAGS* flags)
 			condition = (flags->sign);
 			break;
 		default:
-			throw std::invalid_argument(std::format("jr does not support condition type {}", static_cast<byte>(cc)));
+			throw std::invalid_argument(std::format("ret does not support condition type {}", static_cast<byte>(cc)));
 	}
 	if (condition)
 	{
