@@ -725,7 +725,7 @@ TEST_F(Z80_COMMANDS, ret)
 {
 	pc = 0x1234;
 	sp = 0x100;
-	mem.write16(0x100-2, 0x5678);
+	mem.write16(0x100, 0x5678);
 	z80_ret(&pc, &sp, &mem);
 	EXPECT_EQ(pc, 0x5678);
 	EXPECT_EQ(sp, 0x100-2);
