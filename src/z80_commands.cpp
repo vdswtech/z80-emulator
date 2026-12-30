@@ -254,8 +254,8 @@ void z80_dec16(word* registers)
 void z80_djnz(byte* reg, word* pc, int jmp)
 {
 	(*reg) -= 1;
-	if ((*reg) == 0)
-		(*pc) += jmp;
+	if ((*reg) != 0)
+		(*pc) += (jmp + 2);
 }
 
 void z80_ex(word* reg, word* reg_p)
@@ -471,7 +471,8 @@ void z80_push(word* sp, byte *reg1, byte* reg2, Memory* memory)
 
 void z80_ret(word* sp, word* pc, Memory* memory)
 {
-	memory->write8((*pc), memory->read8((*sp)));
+	(*pc) = memory->read16((*sp));
+	(*sp) -= 2;
 }
 
 void z80_ret(word* pc, word* sp, condition_t cc, Memory *memory, FLAGS* flags)
