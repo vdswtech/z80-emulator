@@ -185,212 +185,7 @@ bytes_t encode_no_label(mnemonic_t mnemonic, operands_t operands)
 
 	}
 
-	if (mnemonic == "ld")
-	{
-		assert_operands_is_length(operands, 2);
-		std::string_view operand1 = operands[0];
-		std::string_view operand2 = operands[1];
-
-		if (operand1.starts_with("(i"))
-		{
-			push_back_index_reg_byte_indirect(bytes, operand1);
-			if (byte reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
-			{
-				// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
-				bytes.push_back(0b01110000 | reg8_id);
-				push_back_offset8(bytes, operand1);
-				return bytes;
-			}
-			else
-			{
-				// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
-				bytes.push_back(0x36);
-				push_back_offset8(bytes, operand1);
-				push_back_number8(bytes, operand2);
-				return bytes;
-			}
-		}
-		else if (operand2.starts_with("(i"))
-		{
-			push_back_index_reg_byte_indirect(bytes, operand2);
-			if (byte reg8_id = reg8_to_id(operand1); reg8_id != 0xFF)
-			{
-				// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
-				bytes.push_back(0b01000110 | reg8_id << 3);
-				push_back_offset8(bytes, operand2);
-				return bytes;
-			}
-			else
-			{
-				throw std::invalid_argument(
-					std::format("Unknown instruction ld {}, {} (expected ld r, (ii+d))", operand1, operand2)
-				);
-			}
-		}
-
-		if (operand1 == "hl")
-		{
-			if (operand2.front() == '(')
-			{
-				// ld hl, (nn) 0x2A nnnnnnnn nnnnnnnn
-				bytes.push_back(0x2A);
-				push_back_indirect16(bytes, operand2);
-				return bytes;
-			}
-		}
-		else if (operand2 == "hl")
-		{
-			if (operand1 == "sp")
-			{
-				// ld sp, hl  0xF9
-				bytes.push_back(0xF9);
-				return bytes;
-			}
-			else if (operand1.front() == '(')
-			{
-				// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
-				bytes.push_back(0x22);
-				push_back_indirect16(bytes, operand1);
-				return bytes;
-			}
-		}
-		//deal with special "a" ld's
-		else if (operand1 == "a")
-		{
-			// ld a, (bc)  0x0A
-			// ld a, (de)  0x1A
-			// ld a, (hl)  0x7E ; This is covered by later cases, but cover it here so we can do 0x3A
-			// ld a, i 0xED 0x57
-			// ld a, r 0xED 0x5F
-			bytes = encode_from_lookup(LD_A_X_TO_BYTES, operand2);
-			if (!bytes.empty())
-			{
-				return bytes;
-			}
-			else if (operand2.front() == '(')
-			{
-				// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
-				bytes.push_back(0x3A);
-				push_back_indirect16(bytes, operand2);
-				return bytes;
-			}
-		}
-		else if (operand2 == "a")
-		{
-			// ld (bc), a  0x02
-			// ld (de), a  0x12
-			// ld (hl), a  0x77 ; This is covered by later cases, but cover it here so we can do 0x32
-			// ld i, a 0xED 0x47
-			// ld r, a 0xED 0x4F
-			bytes = encode_from_lookup(LD_X_A_TO_BYTES, operand1);
-			if (!bytes.empty())
-			{
-				return bytes;
-			}
-			else if (operand1.front() == '(')
-			{
-				// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
-				bytes.push_back(0x32);
-				push_back_indirect16(bytes, operand1);
-				return bytes;
-			}
-		}
-
-		// ix/iy checking must be done after doing ld a, i instructions
-		if (operand1.front() == 'i')
-		{
-			push_back_index_reg_byte(bytes, operand1);
-			if (operand2.front() == '(')
-			{
-				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
-				bytes.push_back(0x2A);
-				push_back_indirect16(bytes, operand2);
-				return bytes;
-			}
-			else
-			{
-				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
-				bytes.push_back(0x21);
-				push_back_number16(bytes, operand2);
-				return bytes;
-			}
-		}
-		else if (operand2.front() == 'i')
-		{
-			push_back_index_reg_byte(bytes, operand2);
-			if (operand1 == "sp")
-			{
-				// ld sp, ii 0xDD/0xFD 0xF9
-				bytes.push_back(0xF9);
-				return bytes;
-			}
-			else
-			{
-				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
-				bytes.push_back(0x22);
-				push_back_indirect16(bytes, operand1);
-				return bytes;
-			}
-
-		}
-
-		byte op1_reg8_id = reg8_to_id(operand1);
-		byte op2_reg8_id = reg8_to_id(operand2);
-		if (op1_reg8_id != 0xFF)
-		{
-			if (op2_reg8_id != 0xFF)
-			{
-				// ld r, r' 0b 01rrrRRR
-				bytes.push_back(0b01000000 | (op1_reg8_id << 3) | op2_reg8_id);
-				return bytes;
-			}
-			else
-			{
-				// ld r, n 0b 00rrr110 nnnnnnnn
-				bytes.push_back(0b00000110 | (op1_reg8_id << 3));
-				push_back_number8(bytes, operand2);
-				return bytes;
-			}
-		}
-
-		if (byte op1_reg16_id = reg16_to_id(operand1); op1_reg16_id != 0xFF)
-		{
-			if (operand2.front() == '(')
-			{
-				// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
-				bytes.push_back(0xED);
-				bytes.push_back(0b01001011 | op1_reg16_id << 4);
-				push_back_indirect16(bytes, operand2);
-				return bytes;
-			}
-			else
-			{
-				// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
-				bytes.push_back(0b00000001 | op1_reg16_id << 4);
-				push_back_number16(bytes, operand2);
-				return bytes;
-			}
-
-		}
-		else if (byte op2_reg16_id = reg16_to_id(operand2); op2_reg16_id != 0xFF)
-		{
-			if (operand1.front() == '(')
-			{
-				// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
-				bytes.push_back(0xED);
-				bytes.push_back(0b01000011 | op2_reg16_id << 4);
-				push_back_indirect16(bytes, operand1);
-				return bytes;
-			}
-			else
-			{
-				throw std::invalid_argument(
-					std::format("Unknown instruction ld {}, {} (expected ld (nn), ss)", operand1, operand2)
-				);
-			}
-		}
-	}
-	else if (mnemonic == "inc")
+	if (mnemonic == "inc")
 	{
 		assert_operands_is_length(operands, 1);
 		std::string_view operand = operands[0];
@@ -534,29 +329,195 @@ partial_encode partial_encode_instruction(std::string_view instruction)
 	}
 	else if (mnemonic == "ld")
 	{
-		// current stages of parsing ld
-		// - (ix+d)
-		// - hl
-		// - a
-		// - ii
-		// - reg8
-		// - reg16
-		//
-		// special cases
-		// ld ss, (nn) 0xed 01ss1011 nnnnnnnn nnnnnnnn
-		// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
-		// ld (nn), ss 0xed 01ss1011 nnnnnnnn nnnnnnnn
-		//
-		// ld ii, (nn) 0xdd/0xfd 0x2a nnnnnnnn nnnnnnnn
-		// ld ii, nn 0xdd/0xfd 0x21 nnnnnnnn nnnnnnnn
-		// ld (nn), ii 0xdd/0xfd 0x22 nnnnnnnn nnnnnnnn
-		//
-		// ld hl, (nn) 0x2a nnnnnnnn nnnnnnnn
-		// ld a, (nn)  0x3a nnnnnnnn nnnnnnnn
-		// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
-		// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
-		bytes_t instruction_bytes = encode_no_label(mnemonic, operands);
-		return { instruction_bytes, number_operand_t::none, {} };
+		bytes_t instruction_bytes {};
+		assert_operands_is_length(operands, 2);
+		std::string_view operand1 = operands[0];
+		std::string_view operand2 = operands[1];
+
+		if (operand1.starts_with("(i"))
+		{
+			push_back_index_reg_byte_indirect(instruction_bytes, operand1);
+			if (byte reg8_id = reg8_to_id(operand2); reg8_id != 0xFF)
+			{
+				// ld (ii+d), r 0xDD/0xFD 01110rrr dddddddd
+				instruction_bytes.push_back(0b01110000 | reg8_id);
+				push_back_offset8(instruction_bytes, operand1);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else
+			{
+				// ld (ii+d), n 0xDD/0xFD 0x36 dddddddd nnnnnnnn
+				instruction_bytes.push_back(0x36);
+				push_back_offset8(instruction_bytes, operand1);
+				push_back_number8(instruction_bytes, operand2);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+		}
+		else if (operand2.starts_with("(i"))
+		{
+			push_back_index_reg_byte_indirect(instruction_bytes, operand2);
+			if (byte reg8_id = reg8_to_id(operand1); reg8_id != 0xFF)
+			{
+				// ld r, (ii+d) 0xDD/0xFD 01rrr110 dddddddd
+				instruction_bytes.push_back(0b01000110 | reg8_id << 3);
+				push_back_offset8(instruction_bytes, operand2);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else
+			{
+				throw std::invalid_argument(
+					std::format("Unknown instruction ld {}, {} (expected ld r, (ii+d))", operand1, operand2)
+				);
+			}
+		}
+
+		if (operand1 == "hl")
+		{
+			if (operand2.front() == '(')
+			{
+				// ld hl, (nn) 0x2A nnnnnnnn nnnnnnnn
+				return { {0x2A}, number_operand_t::indirect16, operand2 };
+			}
+		}
+		else if (operand2 == "hl")
+		{
+			if (operand1 == "sp")
+			{
+				// ld sp, hl  0xF9
+				instruction_bytes.push_back(0xF9);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else if (operand1.front() == '(')
+			{
+				// ld (nn), hl 0x22 nnnnnnnn nnnnnnnn
+				return { {0x22}, number_operand_t::indirect16, operand1 };
+			}
+		}
+		//deal with special "a" ld's
+		else if (operand1 == "a")
+		{
+			// ld a, (bc)  0x0A
+			// ld a, (de)  0x1A
+			// ld a, (hl)  0x7E ; This is covered by later cases, but cover it here so we can do 0x3A
+			// ld a, i 0xED 0x57
+			// ld a, r 0xED 0x5F
+			instruction_bytes = encode_from_lookup(LD_A_X_TO_BYTES, operand2);
+			if (!instruction_bytes.empty())
+			{
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else if (operand2.front() == '(')
+			{
+				// ld a, (nn)  0x3A nnnnnnnn nnnnnnnn
+				return { {0x3A}, number_operand_t::indirect16, operand2 };
+			}
+		}
+		else if (operand2 == "a")
+		{
+			// ld (bc), a  0x02
+			// ld (de), a  0x12
+			// ld (hl), a  0x77 ; This is covered by later cases, but cover it here so we can do 0x32
+			// ld i, a 0xED 0x47
+			// ld r, a 0xED 0x4F
+			instruction_bytes = encode_from_lookup(LD_X_A_TO_BYTES, operand1);
+			if (!instruction_bytes.empty())
+			{
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else if (operand1.front() == '(')
+			{
+				// ld (nn), a  0x32 nnnnnnnn nnnnnnnn
+				return { {0x32}, number_operand_t::indirect16, operand1 };
+			}
+		}
+
+		// ix/iy checking must be done after doing ld a, i instructions
+		if (operand1.front() == 'i')
+		{
+			push_back_index_reg_byte(instruction_bytes, operand1);
+			if (operand2.front() == '(')
+			{
+				// ld ii, (nn) 0xDD/0xFD 0x2A nnnnnnnn nnnnnnnn
+				instruction_bytes.push_back(0x2A);
+				return { instruction_bytes, number_operand_t::indirect16, operand2 };
+			}
+			else
+			{
+				// ld ii, nn 0xDD/0xFD 0x21 nnnnnnnn nnnnnnnn
+				instruction_bytes.push_back(0x21);
+				return { instruction_bytes, number_operand_t::direct16, operand2 };
+			}
+		}
+		else if (operand2.front() == 'i')
+		{
+			push_back_index_reg_byte(instruction_bytes, operand2);
+			if (operand1 == "sp")
+			{
+				// ld sp, ii 0xDD/0xFD 0xF9
+				instruction_bytes.push_back(0xF9);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else
+			{
+				// ld (nn), ii 0xDD/0xFD 0x22 nnnnnnnn nnnnnnnn
+				instruction_bytes.push_back(0x22);
+				return { instruction_bytes, number_operand_t::indirect16, operand1 };
+			}
+
+		}
+
+		byte op1_reg8_id = reg8_to_id(operand1);
+		byte op2_reg8_id = reg8_to_id(operand2);
+		if (op1_reg8_id != 0xFF)
+		{
+			if (op2_reg8_id != 0xFF)
+			{
+				// ld r, r' 0b 01rrrRRR
+				instruction_bytes.push_back(0b01000000 | (op1_reg8_id << 3) | op2_reg8_id);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+			else
+			{
+				// ld r, n 0b 00rrr110 nnnnnnnn
+				instruction_bytes.push_back(0b00000110 | (op1_reg8_id << 3));
+				push_back_number8(instruction_bytes, operand2);
+				return { instruction_bytes, number_operand_t::none, {} };
+			}
+		}
+
+		if (byte op1_reg16_id = reg16_to_id(operand1); op1_reg16_id != 0xFF)
+		{
+			if (operand2.front() == '(')
+			{
+				// ld ss, (nn) 0xED 01ss1011 nnnnnnnn nnnnnnnn
+				instruction_bytes.push_back(0xED);
+				instruction_bytes.push_back(0b01001011 | op1_reg16_id << 4);
+				return { instruction_bytes, number_operand_t::indirect16, operand2 };
+			}
+			else
+			{
+				// ld ss, nn 0b 00ss0001 nnnnnnnn nnnnnnnn
+				instruction_bytes.push_back(0b00000001 | op1_reg16_id << 4);
+				return { instruction_bytes, number_operand_t::direct16, operand2 };
+			}
+
+		}
+		else if (byte op2_reg16_id = reg16_to_id(operand2); op2_reg16_id != 0xFF)
+		{
+			if (operand1.front() == '(')
+			{
+				// ld (nn), ss 0xED 01ss1011 nnnnnnnn nnnnnnnn
+				instruction_bytes.push_back(0xED);
+				instruction_bytes.push_back(0b01000011 | op2_reg16_id << 4);
+				return { instruction_bytes, number_operand_t::indirect16, operand1 };
+			}
+			else
+			{
+				throw std::invalid_argument(
+					std::format("Unknown instruction ld {}, {} (expected ld (nn), ss)", operand1, operand2)
+				);
+			}
+		}
 	}
 	// else, not a label instruction
 	bytes_t instruction_bytes = encode_no_label(mnemonic, operands);
