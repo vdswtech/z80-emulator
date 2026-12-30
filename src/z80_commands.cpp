@@ -169,10 +169,10 @@ void z80_and(byte* reg, byte value, FLAGS* flags)
 
 void z80_call(word* pc, word* sp, word nn, Memory* memory)
 {
-	word pc_value = (*pc);
-	(*pc) = (nn + 3);
+	(*pc) = (*pc) + 3;
+	memory->write16((*sp), (*pc));
+	(*pc) = nn;
 	(*sp) += 2;
-	memory->write16((*sp), pc_value);
 }
 
 void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS* flags)
@@ -212,6 +212,7 @@ void z80_call(word* pc, word* sp, condition_t cc, word nn, Memory* memory, FLAGS
 		(*pc) = (*pc) + 3;
 		memory->write16((*sp), (*pc));
 		(*pc) = nn;
+		(*sp) += 2;
 	}
 }
 
