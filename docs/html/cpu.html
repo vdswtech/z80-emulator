@@ -9,6 +9,12 @@
 	</head>
 	<body>
 		<h1 align="center">Notes on the Z80 CPU</h1> 
+		<p>This page has various tables about the registers and related CPU functions.</p>
+		<ul>
+			<li><a href="#flags">Flags</a></li>
+			<li><a href="#registers">Register Info</a></li>
+		</ul>
+		<h2 id="flags">Flags Register</h2>
 		<table border=1 class="flags">
 			<tr>
 				<td align="center"><b>BIT</b></td>
@@ -63,6 +69,45 @@
 				<td align="center">C</td>
 				<td align="center">Carry</td>
 				<td align="center">Set if result does not fit in the register. Unset otherwise.</td>
+			</tr>
+		</table>
+		<h2 id="registers">Other register information</h2>
+		<table border=1 class="registers">
+			<tr>
+				<td align="center"><b>REGISTER</b></td>
+				<td align="center"><b>PURPOSE</b></td>
+			</tr>
+			<tr>
+				<td align="center">A</td>
+				<td align="center">Accumulator</td>
+			</tr>
+			<tr>
+				<td align="center">F</td>
+				<td align="center">Flags</td>
+			</tr>
+			<tr>
+				<td align="center">B</td>
+				<td align="center">General Purpose data.</td>
+			</tr>
+			<tr>
+				<td align="center">C</td>
+				<td align="center">General Purpose data.</td>
+			</tr>
+			<tr>
+				<td align="center">D</td>
+				<td align="center">General Purpose data.</td>
+			</tr>
+			<tr>
+				<td align="center">E</td>
+				<td align="center">General Purpose data.</td>
+			</tr>
+			<tr>
+				<td align="center">H</td>
+				<td align="center">Paired with L register for 16 bit memory pointer.</td>
+			</tr>
+			<tr>
+				<td align="center">L</td>
+				<td align="center">Paired with H register for 16 bit memory pointer.</td>
 			</tr>
 		</table>
 		<footer>
