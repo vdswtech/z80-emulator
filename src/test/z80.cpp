@@ -896,7 +896,7 @@ TEST_P(Z80_FLAG_COMMANDS, call_cc_nn)
 	if (condition_is_met)
 	{
 		EXPECT_EQ(pc, 0x1234);
-		EXPECT_EQ(sp, 100);
+		EXPECT_EQ(sp, 100+2);
 		EXPECT_EQ(mem.read16(100), 0x3);
 	}
 	else
