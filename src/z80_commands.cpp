@@ -469,7 +469,7 @@ void z80_push(word* sp, byte *reg1, byte* reg2, Memory* memory)
 	memory->write8((*sp), (*reg2));
 }
 
-void z80_ret(word* sp, word* pc, Memory* memory)
+void z80_ret(word* pc, word* sp, Memory* memory)
 {
 	(*pc) = memory->read16((*sp));
 	(*sp) -= 2;
