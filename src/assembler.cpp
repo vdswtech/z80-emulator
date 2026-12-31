@@ -636,6 +636,11 @@ bytes_t Assembler::encode_program(std::istream& program)
 						partial_encoding.operand_type == number_operand_t::direct16 
 						|| partial_encoding.operand_type == number_operand_t::indirect16
 					);
+					if (partial_encoding.operand_type == number_operand_t::indirect16)
+					{
+						// remove parentheses
+						label = label.substr(1, label.size() - 2);
+					}
 					label_gaps_to_fill.push_back({
 						end_of_instruction_address,
 						label_gap_size::word,
