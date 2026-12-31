@@ -687,19 +687,16 @@ bytes_t Assembler::encode_program(std::istream& program)
 			}
 			case label_gap_size::word:
 			{
-				byte address_hi;
-				byte address_lo;
+				uint16_t address;
 				if (auto address_iterator = label_to_address_map.find(gap.label); address_iterator != label_to_address_map.end())
 				{
-					uint16_t address = address_iterator->second;
-					address_hi = address >> 8;
-					address_lo = address & 0xFF;
+					address = address_iterator->second;
 				}
 				else
 				{
 					try
 					{
-						std::tie(address_lo, address_hi) = encode_number16(gap.label);
+						address = encode_number16(gap.label);
 					}
 					catch (const std::invalid_argument& e)
 					{
@@ -707,6 +704,8 @@ bytes_t Assembler::encode_program(std::istream& program)
 					}
 					// std::out_of_range that is thrown is not caught intentionally
 				}
+				byte address_hi = address >> 8;
+				byte address_lo = address & 0xFF;
 				encoded_program[gap.address] = address_lo;
 				encoded_program[gap.address + 1] = address_hi;
 				break;

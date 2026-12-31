@@ -18,7 +18,7 @@ byte offset_to_byte(int offset);
 byte encode_number_offset8(std::string_view offset_number8);
 byte encode_number_reljumpoffset8(std::string_view reljumpoffset_number8);
 byte encode_number8(std::string_view number8);
-std::pair<byte, byte> encode_number16(std::string_view number16);
+uint16_t encode_number16(std::string_view number16);
 byte get_jump_offset_byte(uint16_t start_address, uint16_t end_address);
 
 void push_back_number8(bytes_t& bytes, std::string_view number8);

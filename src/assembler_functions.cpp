@@ -328,7 +328,7 @@ void push_back_number8(bytes_t &bytes, std::string_view number8)
  * @param number16  The string containing the number to encode.
  * @return          The 16-bit number represented. Raise an exception if the number doesn't fit inside 16 bits.
  */
-std::pair<byte, byte> encode_number16(std::string_view number16)
+uint16_t encode_number16(std::string_view number16)
 {
 	int encoded_number = encode_number(number16);
 	if (encoded_number < 0 || encoded_number > UINT16_MAX)
@@ -339,7 +339,7 @@ std::pair<byte, byte> encode_number16(std::string_view number16)
 	}
 	else
 	{
-		return std::pair(encoded_number & 0xFF, encoded_number >> 8);
+		return encoded_number;
 	}
 }
 
@@ -352,7 +352,9 @@ std::pair<byte, byte> encode_number16(std::string_view number16)
  */
 void push_back_number16(bytes_t& bytes, std::string_view number16)
 {
-	auto [lo, hi] = encode_number16(number16);
+	uint16_t encoded_number = encode_number16(number16);
+	byte lo = encoded_number & 0xFF;
+	byte hi = encoded_number >> 8;
 	bytes.push_back(lo);
 	bytes.push_back(hi);
 
