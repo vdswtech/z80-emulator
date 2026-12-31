@@ -942,7 +942,7 @@ TEST_F(AssemblerTest, label_program)
 	);
 }
 
-TEST_F(AssemblerTest, djnz_program)
+TEST_F(AssemblerTest, djnz_label_program)
 {
 	ProgramAssembleTest(
 		"ld a, 4\n"
@@ -959,7 +959,7 @@ TEST_F(AssemblerTest, djnz_program)
 	);
 }
 
-TEST_F(AssemblerTest, jr_e_program)
+TEST_F(AssemblerTest, jr_label_program)
 {
 	ProgramAssembleTest(
 		"jr next\n"
@@ -972,7 +972,7 @@ TEST_F(AssemblerTest, jr_e_program)
 	);
 }
 
-TEST_F(AssemblerTest, jr_c_e_program)
+TEST_F(AssemblerTest, jr_c_label_program)
 {
 	ProgramAssembleTest(
 		"jr nz, next\n"
@@ -987,7 +987,7 @@ TEST_F(AssemblerTest, jr_c_e_program)
 	);
 }
 
-TEST_F(AssemblerTest, jp_nn_program)
+TEST_F(AssemblerTest, jp_label_program)
 {
 	ProgramAssembleTest(
 		"jp next\n"
@@ -1000,7 +1000,7 @@ TEST_F(AssemblerTest, jp_nn_program)
 	);
 }
 
-TEST_F(AssemblerTest, jp_cc_nn_program)
+TEST_F(AssemblerTest, jp_cc_label_program)
 {
 	ProgramAssembleTest(
 		"jp nz, next\n"
@@ -1023,7 +1023,7 @@ TEST_F(AssemblerTest, jp_cc_nn_program)
 	);
 }
 
-TEST_F(AssemblerTest, call_nn_program)
+TEST_F(AssemblerTest, call_label_program)
 {
 	ProgramAssembleTest(
 		"call next\n"
@@ -1036,7 +1036,7 @@ TEST_F(AssemblerTest, call_nn_program)
 	);
 }
 
-TEST_F(AssemblerTest, call_cc_nn_program)
+TEST_F(AssemblerTest, call_cc_label_program)
 {
 	ProgramAssembleTest(
 		"call nz, next\n"
