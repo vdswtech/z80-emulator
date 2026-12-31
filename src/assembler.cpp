@@ -663,16 +663,50 @@ bytes_t Assembler::encode_program(std::istream& program)
 		{
 			case label_gap_size::byte:
 			{
-				uint16_t start_address = gap.address - 1; // jr/djnz instructions are 1 byte + jump offset
-				uint16_t end_address = label_to_address_map.at(gap.label);
-				encoded_program[gap.address] = get_jump_offset_byte(start_address, end_address);
+				byte jump_offset_byte;
+				if (auto address_iterator = label_to_address_map.find(gap.label); address_iterator != label_to_address_map.end())
+				{
+					uint16_t start_address = gap.address - 1; // jr/djnz instructions are 1 byte + jump offset
+					uint16_t end_address = address_iterator->second;
+					jump_offset_byte = get_jump_offset_byte(start_address, end_address);
+				}
+				else
+				{
+					try
+					{
+						jump_offset_byte = encode_number_reljumpoffset8(gap.label);
+					}
+					catch (const std::invalid_argument& e)
+					{
+						throw std::invalid_argument(std::format("{} is not a valid label name or number", gap.label));
+					}
+					// std::out_of_range that is thrown is not caught intentionally
+				}
+				encoded_program[gap.address] = jump_offset_byte;
 				break;
 			}
 			case label_gap_size::word:
 			{
-				uint16_t address = label_to_address_map.at(gap.label);
-				byte address_hi = address >> 8;
-				byte address_lo = address & 0xFF;
+				byte address_hi;
+				byte address_lo;
+				if (auto address_iterator = label_to_address_map.find(gap.label); address_iterator != label_to_address_map.end())
+				{
+					uint16_t address = address_iterator->second;
+					address_hi = address >> 8;
+					address_lo = address & 0xFF;
+				}
+				else
+				{
+					try
+					{
+						std::tie(address_lo, address_hi) = encode_number16(gap.label);
+					}
+					catch (const std::invalid_argument& e)
+					{
+						throw std::invalid_argument(std::format("{} is not a valid label name or number", gap.label));
+					}
+					// std::out_of_range that is thrown is not caught intentionally
+				}
 				encoded_program[gap.address] = address_lo;
 				encoded_program[gap.address + 1] = address_hi;
 				break;
