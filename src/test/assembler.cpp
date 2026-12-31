@@ -959,10 +959,40 @@ TEST_F(AssemblerTest, djnz_label_program)
 	);
 }
 
+TEST_F(AssemblerTest, djnz_e_program)
+{
+	ProgramAssembleTest(
+		"ld a, 4\n"
+		"ld b, 5\n"
+		"loop:\n"
+		"add a, b\n"
+		"dec b\n"
+		"djnz -2\n",
+		{ 0x3E, 0x04,
+		  0x06, 0x05,
+		  0x80,
+		  0x05,
+		  0x10, 0xFC }
+	);
+}
+
 TEST_F(AssemblerTest, jr_label_program)
 {
 	ProgramAssembleTest(
 		"jr next\n"
+		"ld a, 4\n"
+		"ld b, 5\n"
+		"next:\n",
+		{ 0x18, 0x04,
+		  0x3E, 0x04,
+		  0x06, 0x05 }
+	);
+}
+
+TEST_F(AssemblerTest, jr_e_program)
+{
+	ProgramAssembleTest(
+		"jr 6\n"
 		"ld a, 4\n"
 		"ld b, 5\n"
 		"next:\n",
@@ -987,10 +1017,38 @@ TEST_F(AssemblerTest, jr_c_label_program)
 	);
 }
 
+TEST_F(AssemblerTest, jr_c_e_program)
+{
+	ProgramAssembleTest(
+		"jr nz, 8\n"
+		"jr z, 6\n"
+		"jr nc, 4\n"
+		"jr c, 2\n"
+		"next:\n",
+		{ 0x20, 0x06,
+		  0x28, 0x04,
+		  0x30, 0x02,
+		  0x38, 0x00 }
+	);
+}
+
 TEST_F(AssemblerTest, jp_label_program)
 {
 	ProgramAssembleTest(
 		"jp next\n"
+		"ld a, 4\n"
+		"ld b, 5\n"
+		"next:\n",
+		{ 0xC3, 0x07, 0x00,
+		  0x3E, 0x04,
+		  0x06, 0x05 }
+	);
+}
+
+TEST_F(AssemblerTest, jp_nn_program)
+{
+	ProgramAssembleTest(
+		"jp 0007h\n"
 		"ld a, 4\n"
 		"ld b, 5\n"
 		"next:\n",
@@ -1023,10 +1081,46 @@ TEST_F(AssemblerTest, jp_cc_label_program)
 	);
 }
 
+TEST_F(AssemblerTest, jp_cc_nn_program)
+{
+	ProgramAssembleTest(
+		"jp nz, 0018h\n"
+		"jp z, 0018h\n"
+		"jp nc, 0018h\n"
+		"jp c, 0018h\n"
+		"jp po, 0018h\n"
+		"jp pe, 0018h\n"
+		"jp p, 0018h\n"
+		"jp m, 0018h\n"
+		"next:\n",
+		{ 0xC2, 0x18, 0x00,
+		  0xCA, 0x18, 0x00,
+		  0xD2, 0x18, 0x00,
+		  0xDA, 0x18, 0x00,
+		  0xE2, 0x18, 0x00,
+		  0xEA, 0x18, 0x00,
+		  0xF2, 0x18, 0x00,
+		  0xFA, 0x18, 0x00 }
+	);
+}
+
 TEST_F(AssemblerTest, call_label_program)
 {
 	ProgramAssembleTest(
 		"call next\n"
+		"ld a, 4\n"
+		"ld b, 5\n"
+		"next:\n",
+		{ 0xCD, 0x07, 0x00,
+		  0x3E, 0x04,
+		  0x06, 0x05 }
+	);
+}
+
+TEST_F(AssemblerTest, call_nn_program)
+{
+	ProgramAssembleTest(
+		"call 0007h\n"
 		"ld a, 4\n"
 		"ld b, 5\n"
 		"next:\n",
@@ -1047,6 +1141,29 @@ TEST_F(AssemblerTest, call_cc_label_program)
 		"call pe, next\n"
 		"call p, next\n"
 		"call m, next\n"
+		"next:\n",
+		{ 0xC4, 0x18, 0x00,
+		  0xCC, 0x18, 0x00,
+		  0xD4, 0x18, 0x00,
+		  0xDC, 0x18, 0x00,
+		  0xE4, 0x18, 0x00,
+		  0xEC, 0x18, 0x00,
+		  0xF4, 0x18, 0x00,
+		  0xFC, 0x18, 0x00 }
+	);
+}
+
+TEST_F(AssemblerTest, call_cc_nn_program)
+{
+	ProgramAssembleTest(
+		"call nz, 0018h\n"
+		"call z, 0018h\n"
+		"call nc, 0018h\n"
+		"call c, 0018h\n"
+		"call po, 0018h\n"
+		"call pe, 0018h\n"
+		"call p, 0018h\n"
+		"call m, 0018h\n"
 		"next:\n",
 		{ 0xC4, 0x18, 0x00,
 		  0xCC, 0x18, 0x00,
