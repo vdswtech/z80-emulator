@@ -505,6 +505,15 @@ bytes_t encode_from_lookup(string_to_bytes_map_t lookup_table, std::string_view 
 	}
 }
 
+/**
+ * Encode an instruction that takes a single 8-bit register operand or (ii+d) operand.
+ * {0x20}, "b" => {0x21}
+ * {0x20}, "(ix+1)" => {0xDD, 0x26, 0x01}
+ *
+ * @param opcode_bytes  The base opcode of the instruction without the 8-bit register encoded.
+ * @param reg8          Either an 8-bit register, (hl), or (ii+d) type operand.
+ * @return              The encoded instruction given the operand. Throws an error if the given operand is invalid.
+ */
 bytes_t encode_1_reg8_operand_instruction(bytes_t& opcode_bytes, std::string_view reg8)
 {
 	if (byte reg8_id = reg8_to_id(reg8); reg8_id != 0xFF)
@@ -527,6 +536,15 @@ bytes_t encode_1_reg8_operand_instruction(bytes_t& opcode_bytes, std::string_vie
 	}
 }
 
+/**
+ * Encode an instruction that takes a condition.
+ * {0x20}, "nz" => {0x21}
+ * {0x20}, "z" => {0x22}
+ *
+ * @param opcode     The base opcode without the condition encoded
+ * @param condition  One of the 8 valid jump conditions.
+ * @return           The encoded instruction given the condition. Throws an error if the given condition is invalid.
+ */
 byte encode_condition_operand_instruction(byte opcode, std::string_view condition)
 {
 	if (byte condition_id = condition_to_id(condition); condition_id != 0xFF)
@@ -540,6 +558,16 @@ byte encode_condition_operand_instruction(byte opcode, std::string_view conditio
 	}
 }
 
+/**
+ * Encode a bit manipulation instruction (set, res, bit) given the two operands it takes.
+ * {0xCB, 0x40}, "1", "b" => {0xCB, 0x48}
+ * {0xCB, 0x40}, "1", "(ix+1)" => {0xDD, 0xCB, 0x4E, 0x01}
+ *
+ * @param opcode_bytes  The base opcode without either operand encoded.
+ * @param operand1      Which bit to operate on for the instruction.
+ * @param operand2      The 8-bit register, (hl), or (ii+d) to operate on.
+ * @return              The encoded instruction given both operands. Throws an error if either operand is invalid.
+ */
 bytes_t encode_bit_manip_instruction(bytes_t& opcode_bytes, std::string_view operand1, std::string_view operand2)
 {
 	byte bit_number = encode_number8(operand1);
