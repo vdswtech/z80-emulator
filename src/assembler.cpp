@@ -6,40 +6,6 @@
 #include <string>
 #include <unordered_map>
 
-enum class label_gap_size
-{
-	byte,
-	word,
-};
-
-struct label_gap
-{
-	uint16_t address;
-	label_gap_size size;
-	std::string label;
-};
-
-enum class number_operand_t
-{
-	none,
-	reljumpoffset8,
-	direct16,
-	indirect16,
-};
-
-struct partial_encode
-{
-	bytes_t instruction_bytes;
-	number_operand_t operand_type;
-	std::string_view operand;
-};
-
-Assembler::Assembler(Memory *memory)
-{
-	mem_ptr = 0;
-	this->memory = memory;
-}
-
 // A comprehensive map of all instructions that take 0 operands to the instruction's bytes.
 string_to_bytes_map_t MNEMONIC_TO_BYTES_0_OPERANDS =
 {
@@ -125,6 +91,7 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_EFFECTIVE_1_REG8_OPERAND =
 	{"sbc", {0x98}},
 };
 
+// Map the bit manipulation mnemonics to their base opcode before bitwise-or with both operands.
 string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
 {
 	{"bit", {0xCB, 0x40}},
@@ -133,10 +100,11 @@ string_to_bytes_map_t MNEMONIC_TO_BASE_OPCODE_BIT_MANIP =
 };
 
 /**
- * Encode a single instruction to its corresponding bytes.
+ * Encode an instruction that does not take a label as an operand of any kind.
  *
- * @param instruction  A string containing any single instruction.
- * @return             A list of bytes representing that instruction.
+ * @param mnemonic  The mnemonic of the instruction.
+ * @param operands  The list of operands given to the instruction.
+ * @return          The bytes representing the encoding of the instruction.
  */
 bytes_t encode_no_label(mnemonic_t mnemonic, operands_t operands)
 {
@@ -260,6 +228,34 @@ bytes_t encode_no_label(mnemonic_t mnemonic, operands_t operands)
 	throw std::invalid_argument(std::format("unknown instruction {} {}", mnemonic, operands));
 }
 
+// Define the types of number operands that can be represented as labels. "none" means there is no operand that could take a label.
+enum class number_operand_t
+{
+	none,
+	reljumpoffset8,
+	direct16,
+	indirect16,
+};
+
+// Define a partial encoding of an instruction. If operand_type is "none", then instruction_bytes represents the full encoding.
+// Otherwise, the part that hasn't been encoded is represented with the operand_type and operand fields.
+struct partial_encode
+{
+	bytes_t instruction_bytes;
+	number_operand_t operand_type;
+	std::string_view operand;
+};
+
+/**
+ * Take a single instruction and encode it partially depending on if the instruction takes a relative jump offset, direct 16-bit number, or an indirect 16-bit reference.
+ * Instructions that don't have these properties are encoded fully and returned in the partial_encode structure.
+ * This is a helper function that contains the common functionality between encode_instruction() and encode_program().
+ *
+ * @param instruction  The assembler instruction to encode into bytes.
+ * @return             A partial_encode struct containing one of two things:
+ *                     - The full encoding of the instruction, number_operand_t::none, and an empty operand.
+ *                     - A partial encoding of the instruction, number_operand_t::reljumpoffset8/direct16/indirect16, and the operand that hasn't yet been encoded.
+ */
 partial_encode partial_encode_instruction(std::string_view instruction)
 {
 	auto [mnemonic, operands] = split_instruction(instruction);
@@ -524,6 +520,18 @@ partial_encode partial_encode_instruction(std::string_view instruction)
 	return { instruction_bytes, number_operand_t::none, {} };
 }
 
+Assembler::Assembler(Memory *memory)
+{
+	mem_ptr = 0;
+	this->memory = memory;
+}
+
+/**
+ * Encode a single instruction to its corresponding bytes.
+ *
+ * @param instruction  A string containing any single instruction.
+ * @return             A list of bytes representing that instruction.
+ */
 bytes_t Assembler::encode_instruction(std::string_view instruction)
 {
 	partial_encode partial_encoding = partial_encode_instruction(instruction);
@@ -545,8 +553,26 @@ bytes_t Assembler::encode_instruction(std::string_view instruction)
 	return encoded_instruction;
 }
 
+// The size of a gap left behind in a program encoding to be filled in later with the value of the operand. Either a byte or word (2 bytes).
+enum class label_gap_size
+{
+	byte,
+	word,
+};
+
+// Represents a gap left behind in a program encoding to be filled in later with the value of an instruction's operand.
+// This is because the operand could be a label, and all labels must be enumerated in a first pass before filling in the value in the second pass.
+// Contains the address, size of the gap, and the label/number to use to fill in that gap.
+struct label_gap
+{
+	uint16_t address;
+	label_gap_size size;
+	std::string label;
+};
+
 /**
- * Take an entire program and encode it into bytes. Supports labels, comments, db, dw, ds, equ, org.
+ * Take an entire program and encode it into bytes. Supports labels, comments.
+ * TODO: implement db, dw, ds, equ, org.
  *
  * @param program  The input stream containing the program.
  * @return         The encoded bytes representing the program.
